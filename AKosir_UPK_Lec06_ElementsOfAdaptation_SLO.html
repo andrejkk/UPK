@@ -7312,6 +7312,7 @@ a.anchor-link {
                     processEnvironments: true
                 },
                 displayAlign: 'center',
+                messageStyle: 'none',
                 CommonHTML: {
                     linebreaks: {
                     automatic: true
@@ -7331,7 +7332,12 @@ a.anchor-link {
     if (!diagrams.length) {
       return;
     }
-    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.7.0/mermaid.esm.min.mjs")).default;
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
+    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
+    if(elkUrl) {
+      const elkLayouts = (await import(elkUrl)).default;
+      mermaid.registerLayoutLoaders(elkLayouts);
+    }
     const parser = new DOMParser();
 
     mermaid.initialize({
@@ -7428,7 +7434,8 @@ a.anchor-link {
      * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
      */
     function cleanMermaidSvg(svg) {
-      return svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      return `${SVG_XML_HEADER}${svg}`;
     }
 
 
@@ -7454,6 +7461,285 @@ a.anchor-link {
       }
       return `<${tag} ${rest}>`;
     }
+
+
+  /**
+   * Named HTML entities with their decimal equivalent codes.
+   *
+   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
+   * */
+  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
+<!ENTITY aacute "&#225;">
+<!ENTITY Acirc "&#194;">
+<!ENTITY acirc "&#226;">
+<!ENTITY acute "&#180;">
+<!ENTITY AElig "&#198;">
+<!ENTITY aelig "&#230;">
+<!ENTITY Agrave "&#192;">
+<!ENTITY agrave "&#224;">
+<!ENTITY alefsym "&#8501;">
+<!ENTITY Alpha "&#913;">
+<!ENTITY alpha "&#945;">
+<!ENTITY amp "&#38;">
+<!ENTITY and "&#8869;">
+<!ENTITY ang "&#8736;">
+<!ENTITY Aring "&#197;">
+<!ENTITY aring "&#229;">
+<!ENTITY asymp "&#8776;">
+<!ENTITY Atilde "&#195;">
+<!ENTITY atilde "&#227;">
+<!ENTITY Auml "&#196;">
+<!ENTITY auml "&#228;">
+<!ENTITY bdquo "&#8222;">
+<!ENTITY Beta "&#914;">
+<!ENTITY beta "&#946;">
+<!ENTITY brvbar "&#166;">
+<!ENTITY bull "&#8226;">
+<!ENTITY cap "&#8745;">
+<!ENTITY Ccedil "&#199;">
+<!ENTITY ccedil "&#231;">
+<!ENTITY cedil "&#184;">
+<!ENTITY cent "&#162;">
+<!ENTITY Chi "&#935;">
+<!ENTITY chi "&#967;">
+<!ENTITY circ "&#710;">
+<!ENTITY clubs "&#9827;">
+<!ENTITY cong "&#8773;">
+<!ENTITY copy "&#169;">
+<!ENTITY crarr "&#8629;">
+<!ENTITY cup "&#8746;">
+<!ENTITY curren "&#164;">
+<!ENTITY dagger "&#8224;">
+<!ENTITY Dagger "&#8225;">
+<!ENTITY darr "&#8595;">
+<!ENTITY dArr "&#8659;">
+<!ENTITY deg "&#176;">
+<!ENTITY Delta "&#916;">
+<!ENTITY delta "&#948;">
+<!ENTITY diams "&#9830;">
+<!ENTITY divide "&#247;">
+<!ENTITY Eacute "&#201;">
+<!ENTITY eacute "&#233;">
+<!ENTITY Ecirc "&#202;">
+<!ENTITY ecirc "&#234;">
+<!ENTITY Egrave "&#200;">
+<!ENTITY egrave "&#232;">
+<!ENTITY empty "&#8709;">
+<!ENTITY emsp "&#8195;">
+<!ENTITY ensp "&#8194;">
+<!ENTITY epsilon "&#949;">
+<!ENTITY Epsilon "&#917;">
+<!ENTITY equiv "&#8801;">
+<!ENTITY Eta "&#919;">
+<!ENTITY eta "&#951;">
+<!ENTITY ETH "&#208;">
+<!ENTITY eth "&#240;">
+<!ENTITY Euml "&#203;">
+<!ENTITY euml "&#235;">
+<!ENTITY exist "&#8707;">
+<!ENTITY fnof "&#402;">
+<!ENTITY forall "&#8704;">
+<!ENTITY frac12 "&#189;">
+<!ENTITY frac14 "&#188;">
+<!ENTITY frac34 "&#190;">
+<!ENTITY frasl "&#8260;">
+<!ENTITY Gamma "&#915;">
+<!ENTITY gamma "&#947;">
+<!ENTITY ge "&#8805;">
+<!ENTITY gt "&#62;">
+<!ENTITY harr "&#8596;">
+<!ENTITY hArr "&#8660;">
+<!ENTITY hearts "&#9829;">
+<!ENTITY hellip "&#8230;">
+<!ENTITY Iacute "&#205;">
+<!ENTITY iacute "&#237;">
+<!ENTITY Icirc "&#206;">
+<!ENTITY icirc "&#238;">
+<!ENTITY iexcl "&#161;">
+<!ENTITY Igrave "&#204;">
+<!ENTITY igrave "&#236;">
+<!ENTITY image "&#8465;">
+<!ENTITY infin "&#8734;">
+<!ENTITY int "&#8747;">
+<!ENTITY Iota "&#921;">
+<!ENTITY iota "&#953;">
+<!ENTITY iquest "&#191;">
+<!ENTITY isin "&#8712;">
+<!ENTITY Iuml "&#207;">
+<!ENTITY iuml "&#239;">
+<!ENTITY Kappa "&#922;">
+<!ENTITY kappa "&#954;">
+<!ENTITY Lambda "&#923;">
+<!ENTITY lambda "&#955;">
+<!ENTITY lang "&#9001;">
+<!ENTITY laquo "&#171;">
+<!ENTITY larr "&#8592;">
+<!ENTITY lArr "&#8656;">
+<!ENTITY lceil "&#8968;">
+<!ENTITY ldquo "&#8220;">
+<!ENTITY le "&#8804;">
+<!ENTITY lfloor "&#8970;">
+<!ENTITY lowast "&#8727;">
+<!ENTITY loz "&#9674;">
+<!ENTITY lrm "&#8206;">
+<!ENTITY lsaquo "&#8249;">
+<!ENTITY lsquo "&#8216;">
+<!ENTITY lt "&#60;">
+<!ENTITY macr "&#175;">
+<!ENTITY mdash "&#8212;">
+<!ENTITY micro "&#181;">
+<!ENTITY middot "&#183;">
+<!ENTITY minus "&#8722;">
+<!ENTITY Mu "&#924;">
+<!ENTITY mu "&#956;">
+<!ENTITY nabla "&#8711;">
+<!ENTITY nbsp "&#160;">
+<!ENTITY ndash "&#8211;">
+<!ENTITY ne "&#8800;">
+<!ENTITY ni "&#8715;">
+<!ENTITY not "&#172;">
+<!ENTITY notin "&#8713;">
+<!ENTITY nsub "&#8836;">
+<!ENTITY Ntilde "&#209;">
+<!ENTITY ntilde "&#241;">
+<!ENTITY Nu "&#925;">
+<!ENTITY nu "&#957;">
+<!ENTITY Oacute "&#211;">
+<!ENTITY oacute "&#243;">
+<!ENTITY Ocirc "&#212;">
+<!ENTITY ocirc "&#244;">
+<!ENTITY OElig "&#338;">
+<!ENTITY oelig "&#339;">
+<!ENTITY Ograve "&#210;">
+<!ENTITY ograve "&#242;">
+<!ENTITY oline "&#8254;">
+<!ENTITY Omega "&#937;">
+<!ENTITY omega "&#969;">
+<!ENTITY Omicron "&#927;">
+<!ENTITY omicron "&#959;">
+<!ENTITY oplus "&#8853;">
+<!ENTITY or "&#8870;">
+<!ENTITY ordf "&#170;">
+<!ENTITY ordm "&#186;">
+<!ENTITY Oslash "&#216;">
+<!ENTITY oslash "&#248;">
+<!ENTITY Otilde "&#213;">
+<!ENTITY otilde "&#245;">
+<!ENTITY otimes "&#8855;">
+<!ENTITY Ouml "&#214;">
+<!ENTITY ouml "&#246;">
+<!ENTITY para "&#182;">
+<!ENTITY part "&#8706;">
+<!ENTITY permil "&#8240;">
+<!ENTITY perp "&#8869;">
+<!ENTITY Phi "&#934;">
+<!ENTITY phi "&#966;">
+<!ENTITY Pi "&#928;">
+<!ENTITY pi "&#960;">
+<!ENTITY piv "&#982;">
+<!ENTITY plusmn "&#177;">
+<!ENTITY pound "&#163;">
+<!ENTITY prime "&#8242;">
+<!ENTITY Prime "&#8243;">
+<!ENTITY prod "&#8719;">
+<!ENTITY prop "&#8733;">
+<!ENTITY Psi "&#936;">
+<!ENTITY psi "&#968;">
+<!ENTITY quot "&#34;">
+<!ENTITY radic "&#8730;">
+<!ENTITY rang "&#9002;">
+<!ENTITY raquo "&#187;">
+<!ENTITY rarr "&#8594;">
+<!ENTITY rArr "&#8658;">
+<!ENTITY rceil "&#8969;">
+<!ENTITY rdquo "&#8221;">
+<!ENTITY real "&#8476;">
+<!ENTITY reg "&#174;">
+<!ENTITY rfloor "&#8971;">
+<!ENTITY Rho "&#929;">
+<!ENTITY rho "&#961;">
+<!ENTITY rlm "&#8207;">
+<!ENTITY rsaquo "&#8250;">
+<!ENTITY rsquo "&#8217;">
+<!ENTITY sbquo "&#8218;">
+<!ENTITY Scaron "&#352;">
+<!ENTITY scaron "&#353;">
+<!ENTITY sdot "&#8901;">
+<!ENTITY sect "&#167;">
+<!ENTITY shy "&#173;">
+<!ENTITY Sigma "&#931;">
+<!ENTITY sigma "&#963;">
+<!ENTITY sigmaf "&#962;">
+<!ENTITY sim "&#8764;">
+<!ENTITY spades "&#9824;">
+<!ENTITY sub "&#8834;">
+<!ENTITY sube "&#8838;">
+<!ENTITY sum "&#8721;">
+<!ENTITY sup "&#8835;">
+<!ENTITY sup1 "&#185;">
+<!ENTITY sup2 "&#178;">
+<!ENTITY sup3 "&#179;">
+<!ENTITY supe "&#8839;">
+<!ENTITY szlig "&#223;">
+<!ENTITY Tau "&#932;">
+<!ENTITY tau "&#964;">
+<!ENTITY there4 "&#8756;">
+<!ENTITY Theta "&#920;">
+<!ENTITY theta "&#952;">
+<!ENTITY thetasym "&#977;">
+<!ENTITY thinsp "&#8201;">
+<!ENTITY THORN "&#222;">
+<!ENTITY thorn "&#254;">
+<!ENTITY tilde "&#732;">
+<!ENTITY times "&#215;">
+<!ENTITY trade "&#8482;">
+<!ENTITY Uacute "&#218;">
+<!ENTITY uacute "&#250;">
+<!ENTITY uarr "&#8593;">
+<!ENTITY uArr "&#8657;">
+<!ENTITY Ucirc "&#219;">
+<!ENTITY ucirc "&#251;">
+<!ENTITY Ugrave "&#217;">
+<!ENTITY ugrave "&#249;">
+<!ENTITY uml "&#168;">
+<!ENTITY upsih "&#978;">
+<!ENTITY Upsilon "&#933;">
+<!ENTITY upsilon "&#965;">
+<!ENTITY Uuml "&#220;">
+<!ENTITY uuml "&#252;">
+<!ENTITY weierp "&#8472;">
+<!ENTITY Xi "&#926;">
+<!ENTITY xi "&#958;">
+<!ENTITY Yacute "&#221;">
+<!ENTITY yacute "&#253;">
+<!ENTITY yen "&#165;">
+<!ENTITY Yuml "&#376;">
+<!ENTITY yuml "&#255;">
+<!ENTITY Zeta "&#918;">
+<!ENTITY zeta "&#950;">
+<!ENTITY zwj "&#8205;">
+<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
+
+  /**
+   * A reasonably strict xml declaration.
+   */
+  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
+
+  /**
+   * The beginning of the XML doctype declaration.
+   */
+  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
+
+  /**
+   * The end of the XML docype declaration.
+   */
+  const DOCTYPE_END = ']>';
+
+  /**
+   * A full header for an SVG XML document.
+   */
+  const SVG_XML_HEADER = `${XML_DECL}
+    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
 
     void Promise.all([...diagrams].map(renderOneMarmaid));
   });
@@ -7769,17 +8055,23 @@ uporabniki in med vsebinami. Zato bomo razdalje, podobnosti in rangoranja podrob
 <div style="flex:1;width:50%;text-align:right;"> 6.2.1 Razdalja in podobnost </div>
 </div>
 <h2 id="%E2%96%A0-Kaj-je-razdalja-(metrika)">■ Kaj je razdalja (metrika)<a class="anchor-link" href="#%E2%96%A0-Kaj-je-razdalja-(metrika)">¶</a></h2><p>Razdalja (metrika) na množici $X$ je funkcija
-$$ d: X\times X \to ℝ_+$$
+$$ 
+d: X\times X \to ℝ_+ 
+$$
 ki zadošča zahtevam</p>
 <ul>
-<li>nenegativnost: $d(x_1, x_2)\geq 0$</li>
-<li>identičnost: $d(x_1, x_2) = 0 \Rightarrow x_1 = x_2$</li>
-<li>simetričnost: $d(x_1,x_2)=d(x_2,x_1)$</li>
-<li>trikotniška neenakost: $d(x_1, x_3) \leq d(x_1, x_2) + d(x_2, x_3)$</li>
+<li>nenegativnost:
+$d(x_1, x_2)\geq 0$</li>
+<li>identičnost:
+$d(x_1, x_2) = 0 \Rightarrow x_1 = x_2$</li>
+<li>simetričnost:
+$d(x_1,x_2)=d(x_2,x_1)$</li>
+<li>trikotniška neenakost:
+$d(x_1, x_3) \leq d(x_1, x_2) + d(x_2, x_3)$</li>
 </ul>
 <p>To so <strong>minimalni pogoji za smiselnost</strong>. Če izbrana razdalja ne zadošča tem pogojem, se algoritmi ne obnašajo smiselno.</p>
-<p>Pomembna lastnost za nas je
-$$ x_1\to x_2  \Rightarrow  d(x_1, x_2) \to 0. $$</p>
+<p>Pomembna lastnost za nas je</p>
+<p>$$ x_1\to x_2  \Rightarrow  d(x_1, x_2) \to 0. $$</p>
 <p>Velja tudi, da ko sta si $x_1$ in $x_2$ bolj podobna, je $d(x_1, x_2)$ manjša.</p>
 <p style="margin-bottom:0.5cm;"></p>
 <div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 9 </div>
@@ -8252,6 +8544,7 @@ Zgodovina rangiranja za nas začne s člankom *Anatomy of a Search Engine, 1998*
       Slika: Potek prilagajanja z rangiranjem: na podlagi podatkov, ki so na voljo o uporabnikih in uporabi z eno od metod izračunamo ocene, na podlagi katerih nato izračunamo range - entitete uredimo v seznam. Rezultat prilagoditve je eden ali več izmed prvih v seznamu. 
   </center></figcaption>
 </figure>
+<p>Zakaj le primerjave: tako eksplicitne ocene uporabnikov (ki večinoma realni niso na voljo) kot posredne ocene (npr. število prevrtavanj videa, ...) so primerljive le na isti entiteti, med njimi pa ne. Zato jih obravnavamo kot parne primerjave.</p>
 <p><br/><br/></p>
 <p><em>Literatura:</em> <a href="https://press.princeton.edu/titles/9661.html">Langville, Meyer: Who’s #1? The Science of Rating and Ranking, 2016</a></p>
 <p style="margin-bottom:0.5cm;"></p>
@@ -8351,9 +8644,9 @@ in dobimo ocene $\vec{r}$;</li>
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1">## Primer za analizo rangiranja</span>
 
-<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span> 
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span> 
 <span class="c1">#import scipy.stats as ss</span>
-<span class="kn">from</span> <span class="nn">numpy.linalg</span> <span class="kn">import</span> <span class="n">solve</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve</span>
 <span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">precision</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">suppress</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 
@@ -8465,10 +8758,10 @@ kjer je $t_i$ število vseh primerjav in $w_i$ število zmag.</p>
 $$ r_i = \frac{1+(w_i-l_i)/2 + \sum_{j\in O_i} r_j}{2+t_i}, $$
 kjer je $l_i$ število izgubljenih primerjav entitete $i$ in $O_i$ množica nasprotnikov.</p>
 <br/>
-Ker ta enačba vsebuje ocene entitet $r_i$ na obeh straneh, gre za sistem spet predeterminiranega sistema enačb 
-$$ C\vec{r} = \vec{b}, $$
-ki ga rešimo po metodi najmanjših kvadratov.
+Ker ta enačba vsebuje ocene entitet  $ r_i $ na obeh straneh, gre za sistem spet predeterminiranega sistema enačb
 
+<p>$$  C\vec{r} = \vec{b}, $$</p>
+<p>ki ga rešimo po metodi najmanjših kvadratov.</p>
 <p style="margin-bottom:1cm;"></p>
 <div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 27 </div>
 <img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
@@ -8484,8 +8777,8 @@ ki ga rešimo po metodi najmanjših kvadratov.
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1">## Colleyeva metota</span>
-<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span> 
-<span class="kn">from</span> <span class="nn">numpy.linalg</span> <span class="kn">import</span> <span class="n">solve</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span> 
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve</span>
 
 <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span> <span class="c1"># Število primerjav</span>
 <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span> <span class="c1"># Število uspešnih primerjav</span>
@@ -8556,17 +8849,17 @@ $$ r_i = \lambda s_i $$</p>
 <p>Ena od možnosti za definicijo te statistike je
 $$ a_{ij} = W_{ij} + \frac{T_{ij}}{2},  $$
 kejr je $W_{ij}$ je število uspehov $i$ nasproti $j$ in $T_{ij}$ je število neodločenih primerjav, za diagonalo vzamemo $a_{ii} = N / 2$, kjer je $N$ število primerjav (s sabo vedno neodločeno).</p>
-<p>Po več popravkih kot so
-pri čemer zahtevamo $a_{ij}\geq 0$.</p>
+<p>Po več popravkih kot so</p>
 <ul>
 <li>upoštevanje Keenerjevega pristopa (prištejemo 1 zgoraj in 2 spodaj)</li>
 <li>ureditev poševnosti</li>
 <li>normalizacija
 je rešitev osnovnega pristopa določimo vrednosti statistik v matrični obliki $A=[a_{ij}]_{ij\in E}$ dana z enačbo
-$$ A\vec{r} = \lambda \vec{r}, $$</li>
+$$ A\vec{r} = \lambda \vec{r}, $$
+pri čemer zahtevamo $a_{ij}\geq 0$.</li>
 </ul>
 <p>To je problem iskanja lastnih vrednosti z dodatno zahtevo nenegativnosti.
-Algoritmična rešitev je nekoliko zapletena in je tu ne bomo podajali. Glejte glavno literaturo _Who's $\#$1', str. 41.</p>
+Algoritmična rešitev je nekoliko zapletena in je tu ne bomo podajali. Glejte glavno literaturo _Who's #1', str. 41.</p>
 <p style="margin-bottom:2cm;"></p>
 <div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 28 </div>
 <img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
@@ -8582,7 +8875,7 @@ Algoritmična rešitev je nekoliko zapletena in je tu ne bomo podajali. Glejte g
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1">## Keenerjeva metoda</span>
-<span class="kn">from</span> <span class="nn">numpy</span> <span class="kn">import</span> <span class="n">linalg</span> <span class="k">as</span> <span class="n">LA</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">linalg</span> <span class="k">as</span> <span class="n">LA</span>
 
 
 <span class="c1"># Izzidi primerjava (y_{ij,k}&gt;0 &lt;=&gt; boljši je prvi)</span>
@@ -8727,7 +9020,7 @@ kjer je $n$ skupno število ocenjevanih vsebin.</p>
 <div style="flex:1;width:50%;text-align:right;"> 6.3 Rangiranje </div>
 </div>
 <h2 id="%E2%96%A0-Agregiranje-rangov">■ Agregiranje rangov<a class="anchor-link" href="#%E2%96%A0-Agregiranje-rangov">¶</a></h2><p>Vsako od rangiranj ima določene pomanjkljivosti in vprašanje je, <strong>ali lahko s kombinacijo</strong> teh rangiranj dosežemo boljši rezultat. Ne gre za kombiniranje ocen, ampak že rangiranih seznamov entiet, navadno vsebin.</p>
-<h5 id="Metoda-Borda-(J.-C--de-Borda)">Metoda Borda (J.-C- de Borda)<a class="anchor-link" href="#Metoda-Borda-(J.-C--de-Borda)">¶</a></h5><p>Vsak seznam prispeva točke, ki so enake uvrstitvi. Te točke <strong>seštejemo</strong> in rangiramo od najmanjšega do največjega števila točk.</p>
+<h5 id="Metoda-Borda-(J.-C.-de-Borda)">Metoda Borda (J.-C. de Borda)<a class="anchor-link" href="#Metoda-Borda-(J.-C.-de-Borda)">¶</a></h5><p>Vsak seznam prispeva točke, ki so enake uvrstitvi. Te točke <strong>seštejemo</strong> in rangiramo od najmanjšega do največjega števila točk.</p>
 <h5 id="Povpre%C4%8Dje-rangov">Povprečje rangov<a class="anchor-link" href="#Povpre%C4%8Dje-rangov">¶</a></h5><p>Vsak seznam prispeva točke, ki so enake uvrstitvi. Te točke <strong>povprečimo</strong> in rangiramo od najmanjšega do največjega števila točk.</p>
 <h5 id="Grafovska-metoda">Grafovska metoda<a class="anchor-link" href="#Grafovska-metoda">¶</a></h5><p>Definiramo usmerjen graf $G=(V,E)$, kjer je so vozlišča vsebine $V=H$ in uteži usmerjenih povezav $(ij)$ so
 $$ w_{ij} = \{\text{število seznamov, ki imajo $i$ pred $j$}\}. $$</p>

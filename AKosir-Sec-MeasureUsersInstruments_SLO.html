@@ -7312,6 +7312,7 @@ a.anchor-link {
                     processEnvironments: true
                 },
                 displayAlign: 'center',
+                messageStyle: 'none',
                 CommonHTML: {
                     linebreaks: {
                     automatic: true
@@ -7331,7 +7332,12 @@ a.anchor-link {
     if (!diagrams.length) {
       return;
     }
-    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.7.0/mermaid.esm.min.mjs")).default;
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
+    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
+    if(elkUrl) {
+      const elkLayouts = (await import(elkUrl)).default;
+      mermaid.registerLayoutLoaders(elkLayouts);
+    }
     const parser = new DOMParser();
 
     mermaid.initialize({
@@ -7428,7 +7434,8 @@ a.anchor-link {
      * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
      */
     function cleanMermaidSvg(svg) {
-      return svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      return `${SVG_XML_HEADER}${svg}`;
     }
 
 
@@ -7454,6 +7461,285 @@ a.anchor-link {
       }
       return `<${tag} ${rest}>`;
     }
+
+
+  /**
+   * Named HTML entities with their decimal equivalent codes.
+   *
+   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
+   * */
+  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
+<!ENTITY aacute "&#225;">
+<!ENTITY Acirc "&#194;">
+<!ENTITY acirc "&#226;">
+<!ENTITY acute "&#180;">
+<!ENTITY AElig "&#198;">
+<!ENTITY aelig "&#230;">
+<!ENTITY Agrave "&#192;">
+<!ENTITY agrave "&#224;">
+<!ENTITY alefsym "&#8501;">
+<!ENTITY Alpha "&#913;">
+<!ENTITY alpha "&#945;">
+<!ENTITY amp "&#38;">
+<!ENTITY and "&#8869;">
+<!ENTITY ang "&#8736;">
+<!ENTITY Aring "&#197;">
+<!ENTITY aring "&#229;">
+<!ENTITY asymp "&#8776;">
+<!ENTITY Atilde "&#195;">
+<!ENTITY atilde "&#227;">
+<!ENTITY Auml "&#196;">
+<!ENTITY auml "&#228;">
+<!ENTITY bdquo "&#8222;">
+<!ENTITY Beta "&#914;">
+<!ENTITY beta "&#946;">
+<!ENTITY brvbar "&#166;">
+<!ENTITY bull "&#8226;">
+<!ENTITY cap "&#8745;">
+<!ENTITY Ccedil "&#199;">
+<!ENTITY ccedil "&#231;">
+<!ENTITY cedil "&#184;">
+<!ENTITY cent "&#162;">
+<!ENTITY Chi "&#935;">
+<!ENTITY chi "&#967;">
+<!ENTITY circ "&#710;">
+<!ENTITY clubs "&#9827;">
+<!ENTITY cong "&#8773;">
+<!ENTITY copy "&#169;">
+<!ENTITY crarr "&#8629;">
+<!ENTITY cup "&#8746;">
+<!ENTITY curren "&#164;">
+<!ENTITY dagger "&#8224;">
+<!ENTITY Dagger "&#8225;">
+<!ENTITY darr "&#8595;">
+<!ENTITY dArr "&#8659;">
+<!ENTITY deg "&#176;">
+<!ENTITY Delta "&#916;">
+<!ENTITY delta "&#948;">
+<!ENTITY diams "&#9830;">
+<!ENTITY divide "&#247;">
+<!ENTITY Eacute "&#201;">
+<!ENTITY eacute "&#233;">
+<!ENTITY Ecirc "&#202;">
+<!ENTITY ecirc "&#234;">
+<!ENTITY Egrave "&#200;">
+<!ENTITY egrave "&#232;">
+<!ENTITY empty "&#8709;">
+<!ENTITY emsp "&#8195;">
+<!ENTITY ensp "&#8194;">
+<!ENTITY epsilon "&#949;">
+<!ENTITY Epsilon "&#917;">
+<!ENTITY equiv "&#8801;">
+<!ENTITY Eta "&#919;">
+<!ENTITY eta "&#951;">
+<!ENTITY ETH "&#208;">
+<!ENTITY eth "&#240;">
+<!ENTITY Euml "&#203;">
+<!ENTITY euml "&#235;">
+<!ENTITY exist "&#8707;">
+<!ENTITY fnof "&#402;">
+<!ENTITY forall "&#8704;">
+<!ENTITY frac12 "&#189;">
+<!ENTITY frac14 "&#188;">
+<!ENTITY frac34 "&#190;">
+<!ENTITY frasl "&#8260;">
+<!ENTITY Gamma "&#915;">
+<!ENTITY gamma "&#947;">
+<!ENTITY ge "&#8805;">
+<!ENTITY gt "&#62;">
+<!ENTITY harr "&#8596;">
+<!ENTITY hArr "&#8660;">
+<!ENTITY hearts "&#9829;">
+<!ENTITY hellip "&#8230;">
+<!ENTITY Iacute "&#205;">
+<!ENTITY iacute "&#237;">
+<!ENTITY Icirc "&#206;">
+<!ENTITY icirc "&#238;">
+<!ENTITY iexcl "&#161;">
+<!ENTITY Igrave "&#204;">
+<!ENTITY igrave "&#236;">
+<!ENTITY image "&#8465;">
+<!ENTITY infin "&#8734;">
+<!ENTITY int "&#8747;">
+<!ENTITY Iota "&#921;">
+<!ENTITY iota "&#953;">
+<!ENTITY iquest "&#191;">
+<!ENTITY isin "&#8712;">
+<!ENTITY Iuml "&#207;">
+<!ENTITY iuml "&#239;">
+<!ENTITY Kappa "&#922;">
+<!ENTITY kappa "&#954;">
+<!ENTITY Lambda "&#923;">
+<!ENTITY lambda "&#955;">
+<!ENTITY lang "&#9001;">
+<!ENTITY laquo "&#171;">
+<!ENTITY larr "&#8592;">
+<!ENTITY lArr "&#8656;">
+<!ENTITY lceil "&#8968;">
+<!ENTITY ldquo "&#8220;">
+<!ENTITY le "&#8804;">
+<!ENTITY lfloor "&#8970;">
+<!ENTITY lowast "&#8727;">
+<!ENTITY loz "&#9674;">
+<!ENTITY lrm "&#8206;">
+<!ENTITY lsaquo "&#8249;">
+<!ENTITY lsquo "&#8216;">
+<!ENTITY lt "&#60;">
+<!ENTITY macr "&#175;">
+<!ENTITY mdash "&#8212;">
+<!ENTITY micro "&#181;">
+<!ENTITY middot "&#183;">
+<!ENTITY minus "&#8722;">
+<!ENTITY Mu "&#924;">
+<!ENTITY mu "&#956;">
+<!ENTITY nabla "&#8711;">
+<!ENTITY nbsp "&#160;">
+<!ENTITY ndash "&#8211;">
+<!ENTITY ne "&#8800;">
+<!ENTITY ni "&#8715;">
+<!ENTITY not "&#172;">
+<!ENTITY notin "&#8713;">
+<!ENTITY nsub "&#8836;">
+<!ENTITY Ntilde "&#209;">
+<!ENTITY ntilde "&#241;">
+<!ENTITY Nu "&#925;">
+<!ENTITY nu "&#957;">
+<!ENTITY Oacute "&#211;">
+<!ENTITY oacute "&#243;">
+<!ENTITY Ocirc "&#212;">
+<!ENTITY ocirc "&#244;">
+<!ENTITY OElig "&#338;">
+<!ENTITY oelig "&#339;">
+<!ENTITY Ograve "&#210;">
+<!ENTITY ograve "&#242;">
+<!ENTITY oline "&#8254;">
+<!ENTITY Omega "&#937;">
+<!ENTITY omega "&#969;">
+<!ENTITY Omicron "&#927;">
+<!ENTITY omicron "&#959;">
+<!ENTITY oplus "&#8853;">
+<!ENTITY or "&#8870;">
+<!ENTITY ordf "&#170;">
+<!ENTITY ordm "&#186;">
+<!ENTITY Oslash "&#216;">
+<!ENTITY oslash "&#248;">
+<!ENTITY Otilde "&#213;">
+<!ENTITY otilde "&#245;">
+<!ENTITY otimes "&#8855;">
+<!ENTITY Ouml "&#214;">
+<!ENTITY ouml "&#246;">
+<!ENTITY para "&#182;">
+<!ENTITY part "&#8706;">
+<!ENTITY permil "&#8240;">
+<!ENTITY perp "&#8869;">
+<!ENTITY Phi "&#934;">
+<!ENTITY phi "&#966;">
+<!ENTITY Pi "&#928;">
+<!ENTITY pi "&#960;">
+<!ENTITY piv "&#982;">
+<!ENTITY plusmn "&#177;">
+<!ENTITY pound "&#163;">
+<!ENTITY prime "&#8242;">
+<!ENTITY Prime "&#8243;">
+<!ENTITY prod "&#8719;">
+<!ENTITY prop "&#8733;">
+<!ENTITY Psi "&#936;">
+<!ENTITY psi "&#968;">
+<!ENTITY quot "&#34;">
+<!ENTITY radic "&#8730;">
+<!ENTITY rang "&#9002;">
+<!ENTITY raquo "&#187;">
+<!ENTITY rarr "&#8594;">
+<!ENTITY rArr "&#8658;">
+<!ENTITY rceil "&#8969;">
+<!ENTITY rdquo "&#8221;">
+<!ENTITY real "&#8476;">
+<!ENTITY reg "&#174;">
+<!ENTITY rfloor "&#8971;">
+<!ENTITY Rho "&#929;">
+<!ENTITY rho "&#961;">
+<!ENTITY rlm "&#8207;">
+<!ENTITY rsaquo "&#8250;">
+<!ENTITY rsquo "&#8217;">
+<!ENTITY sbquo "&#8218;">
+<!ENTITY Scaron "&#352;">
+<!ENTITY scaron "&#353;">
+<!ENTITY sdot "&#8901;">
+<!ENTITY sect "&#167;">
+<!ENTITY shy "&#173;">
+<!ENTITY Sigma "&#931;">
+<!ENTITY sigma "&#963;">
+<!ENTITY sigmaf "&#962;">
+<!ENTITY sim "&#8764;">
+<!ENTITY spades "&#9824;">
+<!ENTITY sub "&#8834;">
+<!ENTITY sube "&#8838;">
+<!ENTITY sum "&#8721;">
+<!ENTITY sup "&#8835;">
+<!ENTITY sup1 "&#185;">
+<!ENTITY sup2 "&#178;">
+<!ENTITY sup3 "&#179;">
+<!ENTITY supe "&#8839;">
+<!ENTITY szlig "&#223;">
+<!ENTITY Tau "&#932;">
+<!ENTITY tau "&#964;">
+<!ENTITY there4 "&#8756;">
+<!ENTITY Theta "&#920;">
+<!ENTITY theta "&#952;">
+<!ENTITY thetasym "&#977;">
+<!ENTITY thinsp "&#8201;">
+<!ENTITY THORN "&#222;">
+<!ENTITY thorn "&#254;">
+<!ENTITY tilde "&#732;">
+<!ENTITY times "&#215;">
+<!ENTITY trade "&#8482;">
+<!ENTITY Uacute "&#218;">
+<!ENTITY uacute "&#250;">
+<!ENTITY uarr "&#8593;">
+<!ENTITY uArr "&#8657;">
+<!ENTITY Ucirc "&#219;">
+<!ENTITY ucirc "&#251;">
+<!ENTITY Ugrave "&#217;">
+<!ENTITY ugrave "&#249;">
+<!ENTITY uml "&#168;">
+<!ENTITY upsih "&#978;">
+<!ENTITY Upsilon "&#933;">
+<!ENTITY upsilon "&#965;">
+<!ENTITY Uuml "&#220;">
+<!ENTITY uuml "&#252;">
+<!ENTITY weierp "&#8472;">
+<!ENTITY Xi "&#926;">
+<!ENTITY xi "&#958;">
+<!ENTITY Yacute "&#221;">
+<!ENTITY yacute "&#253;">
+<!ENTITY yen "&#165;">
+<!ENTITY Yuml "&#376;">
+<!ENTITY yuml "&#255;">
+<!ENTITY Zeta "&#918;">
+<!ENTITY zeta "&#950;">
+<!ENTITY zwj "&#8205;">
+<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
+
+  /**
+   * A reasonably strict xml declaration.
+   */
+  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
+
+  /**
+   * The beginning of the XML doctype declaration.
+   */
+  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
+
+  /**
+   * The end of the XML docype declaration.
+   */
+  const DOCTYPE_END = ']>';
+
+  /**
+   * A full header for an SVG XML document.
+   */
+  const SVG_XML_HEADER = `${XML_DECL}
+    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
 
     void Promise.all([...diagrams].map(renderOneMarmaid));
   });
@@ -7522,7 +7808,7 @@ a.anchor-link {
 <h1> Merjenje uporabnikov - instrumenti in konstrukti </h1>
 <p><br/><br/>
 <h3> Andrej Košir, Lucami, FE </h3>
-<h4> Kontakt: prof. dr. Andrej Košir, andrej.kosir@fe.uni-lj.si </h4>
+<h4> Kontakt: andrej.kosir@fe.uni-lj.si </h4>
 <h4> ZOOM <a href="https://uni-lj-si.zoom.us/j/8638167479">https://uni-lj-si.zoom.us/j/8638167479</a> </h4></p>
 </center>
 <p style="margin-bottom:2cm;"></p>
@@ -7869,8 +8155,8 @@ Vir: <a href="https://www.center-pds.si/">Center za psihodiagnostična sredstva<
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1">## Zajem osebnosti Velikih 5</span>
-<span class="kn">import</span> <span class="nn">ipywidgets</span> <span class="k">as</span> <span class="nn">widgets</span>
-<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ipywidgets</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">widgets</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 
 <span class="c1"># Definicija vprašalnika</span>
@@ -8051,19 +8337,19 @@ Vir: <a href="https://positivepsychology.com/positive-and-negative-affect-schedu
 </thead>
 <tbody>
 <tr>
-<td style="text-align:left">** Focused attention (FA)**</td>
+<td style="text-align:left"><strong>Focused attention (FA)</strong></td>
 <td style="text-align:left">Feeling absorbed in the interaction and losing track of time</td>
 </tr>
 <tr>
-<td style="text-align:left">** Perceived usability (PU)**</td>
+<td style="text-align:left"><strong>Perceived usability (PU)</strong></td>
 <td style="text-align:left">Negative affect experienced as a result of the interaction and the degree of control and effort expended</td>
 </tr>
 <tr>
-<td style="text-align:left">** Aesthetic appeal (AE)**</td>
+<td style="text-align:left"><strong>Aesthetic appeal (AE)</strong></td>
 <td style="text-align:left">Attractiveness and visual appeal of the interface</td>
 </tr>
 <tr>
-<td style="text-align:left">** Reward (RW)**</td>
+<td style="text-align:left"><strong>Reward (RW)</strong></td>
 <td style="text-align:left">Positive feelings and satisfaction users get from interacting with the system</td>
 </tr>
 </tbody>
@@ -8931,7 +9217,8 @@ kjer je $U$ množica testnih uporabnikov in Q množica njihovih odgovorov na vpr
 <h5 id="Model-je-podan-z-matriko-ute%C5%BEi">Model je podan z matriko uteži<a class="anchor-link" href="#Model-je-podan-z-matriko-ute%C5%BEi">¶</a></h5><p>Matrika uteži
 $$ L = [\lambda_{qi}], \qquad q\in Q, i\in F, $$
 kjer je Q množica njihovih odgovorov na vprašanja in $F$ množica faktorjev.</p>
-<h4 id="Izra%C4%8Dun-to%C4%8Dk-(angl.-sores)">Izračun točk (angl. sores)<a class="anchor-link" href="#Izra%C4%8Dun-to%C4%8Dk-(angl.-sores)">¶</a></h4><h5 id="1.-Povre%C4%8Denje-odgovorov">1. Povrečenje odgovorov<a class="anchor-link" href="#1.-Povre%C4%8Denje-odgovorov">¶</a></h5><p>Povprečenje izbranih odgovorov za izbrano deimenzijo oz. skalo, pri čemer so nekater odgovori obrnjeni (npr. 5 -&gt;1, 4-&gt;2, ... 1 -&gt;5).</p>
+<h3 id="Izra%C4%8Dun-to%C4%8Dk-(angl.-sores)">Izračun točk (angl. sores)<a class="anchor-link" href="#Izra%C4%8Dun-to%C4%8Dk-(angl.-sores)">¶</a></h3><h4 id="Enostaven-izra%C4%8Dun-po-navodilih-avtorjev:-povpre%C4%8Dje-odgovorov">Enostaven izračun po navodilih avtorjev: povprečje odgovorov<a class="anchor-link" href="#Enostaven-izra%C4%8Dun-po-navodilih-avtorjev:-povpre%C4%8Dje-odgovorov">¶</a></h4><p>Vrdnosti dimenzij so povprečja odgovorov. To je poenostavitev zgodnje formule, kjer predpostavimo, da so vse kovariance enake in vse faktorske uteži enake.</p>
+<h4 id="Natan%C4%8Dneje:-statisti%C4%8Dna-ocena-konstrukta-ali-skale">Natančneje: statistična ocena konstrukta ali skale<a class="anchor-link" href="#Natan%C4%8Dneje:-statisti%C4%8Dna-ocena-konstrukta-ali-skale">¶</a></h4><h5 id="1.-Povre%C4%8Denje-odgovorov">1. Povrečenje odgovorov<a class="anchor-link" href="#1.-Povre%C4%8Denje-odgovorov">¶</a></h5><p>Povprečenje izbranih odgovorov za izbrano deimenzijo oz. skalo, pri čemer so nekater odgovori obrnjeni (npr. 5 -&gt;1, 4-&gt;2, ... 1 -&gt;5).</p>
 <h5 id="2.-Matri%C4%8Dni-ra%C4%8Dun">2. Matrični račun<a class="anchor-link" href="#2.-Matri%C4%8Dni-ra%C4%8Dun">¶</a></h5><p>Matrika točk $S=[s_{ui}], u\in U, i\in F$, dana z
 $$ S = X.C^{\top}.L, $$
 kjer je $C$ kovariančna matrika odgovorov $X$.</p>
@@ -8957,22 +9244,22 @@ kjer je $C$ kovariančna matrika odgovorov $X$.</p>
 <span class="c1"># Verbosity = V: 4 items, a = .69</span>
 
 
-<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
-<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="nn">pd</span> 
-<span class="kn">from</span> <span class="nn">scipy.optimize</span> <span class="kn">import</span> <span class="n">minimize</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span> 
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 
 
 <span class="c1"># @brief reshape ND array to 1D as required by binary FA</span>
 <span class="c1"># @arg nS number of samples</span>
 <span class="c1"># @arg nQ number of questions</span>
-<span class="k">def</span> <span class="nf">reshape_NDto1D</span><span class="p">(</span><span class="n">a_nparr</span><span class="p">,</span> <span class="n">nS</span><span class="p">,</span> <span class="n">nQ</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">reshape_NDto1D</span><span class="p">(</span><span class="n">a_nparr</span><span class="p">,</span> <span class="n">nS</span><span class="p">,</span> <span class="n">nQ</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">a_nparr</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">nS</span><span class="o">*</span><span class="n">nQ</span><span class="p">)</span>
 
 
 <span class="c1"># @brief reshape 1D array back to ND as required by binary FA</span>
 <span class="c1"># @arg nS number of samples</span>
 <span class="c1"># @arg nQ number of questions</span>
-<span class="k">def</span> <span class="nf">reshape_1DtoND</span><span class="p">(</span><span class="n">a_nparr</span><span class="p">,</span> <span class="n">nS</span><span class="p">,</span> <span class="n">nQ</span><span class="p">):</span>    
+<span class="k">def</span><span class="w"> </span><span class="nf">reshape_1DtoND</span><span class="p">(</span><span class="n">a_nparr</span><span class="p">,</span> <span class="n">nS</span><span class="p">,</span> <span class="n">nQ</span><span class="p">):</span>    
     <span class="k">return</span> <span class="n">a_nparr</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">nQ</span><span class="p">,</span> <span class="n">nS</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
 
 
@@ -8981,7 +9268,7 @@ kjer je $C$ kovariančna matrika odgovorov $X$.</p>
 <span class="c1"># @arg la_mat loadings  </span>
 <span class="c1"># @arg cls0_trsh=0.5 ignored</span>
 <span class="c1"># @ret S_star resulting scores</span>
-<span class="k">def</span> <span class="nf">get_linear_scores_D</span><span class="p">(</span><span class="n">qa_mat</span><span class="p">,</span> <span class="n">la_mat</span><span class="p">,</span> <span class="n">cls0_trsh</span><span class="o">=</span><span class="mf">0.5</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_linear_scores_D</span><span class="p">(</span><span class="n">qa_mat</span><span class="p">,</span> <span class="n">la_mat</span><span class="p">,</span> <span class="n">cls0_trsh</span><span class="o">=</span><span class="mf">0.5</span><span class="p">):</span>
     
     <span class="n">nS</span><span class="p">,</span> <span class="n">nQ</span> <span class="o">=</span> <span class="n">qa_mat</span><span class="o">.</span><span class="n">shape</span> <span class="c1"># Number of samples and number of questions</span>
     <span class="n">_</span><span class="p">,</span> <span class="n">nF</span> <span class="o">=</span> <span class="n">la_mat</span><span class="o">.</span><span class="n">shape</span> <span class="c1"># Number of factors</span>
@@ -8990,7 +9277,7 @@ kjer je $C$ kovariančna matrika odgovorov $X$.</p>
     <span class="n">reg_la</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="c1"># Regularisation constant</span>
 
     <span class="c1"># Cost function    </span>
-    <span class="k">def</span> <span class="nf">cost_f</span><span class="p">(</span><span class="n">Sc_1D</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cost_f</span><span class="p">(</span><span class="n">Sc_1D</span><span class="p">):</span>
         <span class="n">Sc</span> <span class="o">=</span> <span class="n">reshape_1DtoND</span><span class="p">(</span><span class="n">Sc_1D</span><span class="p">,</span> <span class="n">nS</span><span class="p">,</span> <span class="n">nF</span><span class="p">)</span>
         <span class="n">err_mat</span> <span class="o">=</span> <span class="n">qa_mat</span> <span class="o">-</span> <span class="n">Sc</span> <span class="o">@</span> <span class="n">la_mat</span><span class="o">.</span><span class="n">T</span>
         <span class="n">cost_err</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">err_mat</span><span class="p">)</span> <span class="o">+</span> <span class="n">reg_la</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">Sc</span><span class="p">))</span>
@@ -9091,7 +9378,8 @@ kjer je $C$ kovariančna matrika odgovorov $X$.</p>
 <div style="flex:1;width:50%;"> Merjenje uporabnikov - instrumenti in konstrukti </div>
 <div style="flex:1;width:50%;text-align:right;"> 1.2. Izračun metrike uspešnosti - ocena dimenzij konstrukta </div>
 </div>
-<h1 id="%E2%96%A0-Izra%C4%8Dun-to%C4%8Dk-konstrukta-ali-skale">■ Izračun točk konstrukta ali skale<a class="anchor-link" href="#%E2%96%A0-Izra%C4%8Dun-to%C4%8Dk-konstrukta-ali-skale">¶</a></h1><h3 id="Statisti%C4%8Dna-ocena-konstrukta-ali-skale">Statistična ocena konstrukta ali skale<a class="anchor-link" href="#Statisti%C4%8Dna-ocena-konstrukta-ali-skale">¶</a></h3><h5 id="Odgovori-uporabnikov">Odgovori uporabnikov<a class="anchor-link" href="#Odgovori-uporabnikov">¶</a></h5><p>Matrika odgovorov uporabnikov $U$ na vprašanja $Q$,
+<h1 id="%E2%96%A0-Izra%C4%8Dun-to%C4%8Dk-konstrukta-ali-skale">■ Izračun točk konstrukta ali skale<a class="anchor-link" href="#%E2%96%A0-Izra%C4%8Dun-to%C4%8Dk-konstrukta-ali-skale">¶</a></h1><h3 id="Enostaven-izra%C4%8Dun-po-navodilih-avtorjev:-povpre%C4%8Dje-odgovorov">Enostaven izračun po navodilih avtorjev: povprečje odgovorov<a class="anchor-link" href="#Enostaven-izra%C4%8Dun-po-navodilih-avtorjev:-povpre%C4%8Dje-odgovorov">¶</a></h3><p>Vrdnosti dimenzij so povprečja odgovorov. To je poenostavitev zgodnje formule, kjer predpostavimo, da so vse kovariance enake in vse faktorske uteži enake.</p>
+<h3 id="Natan%C4%8Dneje:-statisti%C4%8Dna-ocena-konstrukta-ali-skale">Natančneje: statistična ocena konstrukta ali skale<a class="anchor-link" href="#Natan%C4%8Dneje:-statisti%C4%8Dna-ocena-konstrukta-ali-skale">¶</a></h3><h5 id="Odgovori-uporabnikov">Odgovori uporabnikov<a class="anchor-link" href="#Odgovori-uporabnikov">¶</a></h5><p>Matrika odgovorov uporabnikov $U$ na vprašanja $Q$,
 $$ X = [a_{uq}], \qquad u\in U, q\in Q, $$
 kjer je $U$ množica testnih uporabnikov in Q množica njihovih odgovorov na vprašanja.</p>
 <h5 id="Model-je-podan-z-matriko-ute%C5%BEi">Model je podan z matriko uteži<a class="anchor-link" href="#Model-je-podan-z-matriko-ute%C5%BEi">¶</a></h5><p>Matrika uteži
@@ -9100,7 +9388,6 @@ kjer je Q množica njihovih odgovorov na vprašanja in $F$ množica faktorjev.</
 <h5 id="Izra%C4%8Dun-to%C4%8Dk-(angl.-sores)">Izračun točk (angl. sores)<a class="anchor-link" href="#Izra%C4%8Dun-to%C4%8Dk-(angl.-sores)">¶</a></h5><p>Matrika točk $S=[s_{ui}], u\in U, i\in F$, dana z
 $$ S = X.C^{\top}.L, $$
 kjer je $C$ kovariančna matrika odgovorov $X$.</p>
-<h3 id="Poenostavitve:-povpre%C4%8Dje-odgovorov">Poenostavitve: povprečje odgovorov<a class="anchor-link" href="#Poenostavitve:-povpre%C4%8Dje-odgovorov">¶</a></h3><p>Vrdnosti dimenzij so povprečja odgovorov. To je poenostavitev zgodnje formule, kjer predpostavimo, da so vse kovariance enake in vse faktorske uteži enake.</p>
 <p style="margin-bottom:1cm;"></p>
 <div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 21 </div>
 <img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
@@ -9213,17 +9500,19 @@ Posledično je nujno, da smo pri uporanbosti posameznih vprašanj skeptični.</l
 </ol>
 <h4 id="Ad-2:-Notranja-konsistentost---metoda-paralelnih-oblik-(angl.-split-half)">Ad 2: Notranja konsistentost - metoda paralelnih oblik (angl. split half)<a class="anchor-link" href="#Ad-2:-Notranja-konsistentost---metoda-paralelnih-oblik-(angl.-split-half)">¶</a></h4><p>Odgovori na vprašanje <strong>Ali so odgovori/podatki stabilni?</strong></p>
 <h5 id="Potek-dolo%C4%8Danja">Potek določanja<a class="anchor-link" href="#Potek-dolo%C4%8Danja">¶</a></h5><p>$\def\s{{\sigma}}$
-Pri tej metodi za dane podatke:
-1.Testne osebe naključno razdelimo na dve polovici
-2. Izračunamo korelacije med njimi $r_{12}$
-3. Po Spearman-Brownovi formuli izračunamo koeficient zanesljivosti</p>
-<ul>
+Pri tej metodi za dane podatke:</p>
+<ol>
+<li>Testne osebe naključno razdelimo na dve polovici</li>
+<li>Izračunamo korelacije med njimi $r_{12}$</li>
+<li>Po Spearman-Brownovi formuli izračunamo koeficient zanesljivosti<ul>
 <li>za privzete enake standardne odklone
 $$ r_{tt} = \frac{2 r_{12}}{1 + r_{12}} $$</li>
 <li>za različne standardne odklone
 $$ r_{tt} = \frac{4 \s_1 \s_2 r_{12}}{\s_1^2 + \s_2^2 + 2 \s_1 \s_2 r_{12}}, $$
 kjer sta $\s_1$ in $\s_2$ standardna odklona posameznih podatkov.</li>
 </ul>
+</li>
+</ol>
 <h4 id="Ad-2:-Notranja-konsistentost---Cronbach-alpha">Ad 2: Notranja konsistentost - Cronbach alpha<a class="anchor-link" href="#Ad-2:-Notranja-konsistentost---Cronbach-alpha">¶</a></h4><p>Odgovori na vprašanje <strong>Ali vsa vprašanja/podatki skupaj merijo koherenten pojem?</strong></p>
 <p>Izhodišče je razmerje prave variabilnosti $\sigma_T^2$ in izmerjene variabilnosti $\sigma_T^2 + \sigma_\varepsilon^2$, torej
 $$ \frac{\sigma_T^2}{\sigma_T^2 + \sigma_\varepsilon^2}, $$
@@ -9248,9 +9537,9 @@ $$ \alpha = \frac{K-1}{K} \left(1-\frac{\sum _{i=1}^K\s_{X_i}^2}{\s_Y^2}\right) 
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1">## Measurement characteristics</span>
-<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
-<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="nn">pd</span> 
-<span class="kn">import</span> <span class="nn">random</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span> 
+<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 
 <span class="c1"># Load data </span>
 <span class="n">post_fn</span> <span class="o">=</span> <span class="s1">'https://raw.githubusercontent.com/andrejkk/UPK_DataImgs/master/2020-2021_PredPost-vprasalnik(dvogovor)(Responses).csv'</span>

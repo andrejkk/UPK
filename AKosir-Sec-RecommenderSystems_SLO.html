@@ -7312,6 +7312,7 @@ a.anchor-link {
                     processEnvironments: true
                 },
                 displayAlign: 'center',
+                messageStyle: 'none',
                 CommonHTML: {
                     linebreaks: {
                     automatic: true
@@ -7331,7 +7332,12 @@ a.anchor-link {
     if (!diagrams.length) {
       return;
     }
-    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.7.0/mermaid.esm.min.mjs")).default;
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
+    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
+    if(elkUrl) {
+      const elkLayouts = (await import(elkUrl)).default;
+      mermaid.registerLayoutLoaders(elkLayouts);
+    }
     const parser = new DOMParser();
 
     mermaid.initialize({
@@ -7428,7 +7434,8 @@ a.anchor-link {
      * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
      */
     function cleanMermaidSvg(svg) {
-      return svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      return `${SVG_XML_HEADER}${svg}`;
     }
 
 
@@ -7454,6 +7461,285 @@ a.anchor-link {
       }
       return `<${tag} ${rest}>`;
     }
+
+
+  /**
+   * Named HTML entities with their decimal equivalent codes.
+   *
+   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
+   * */
+  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
+<!ENTITY aacute "&#225;">
+<!ENTITY Acirc "&#194;">
+<!ENTITY acirc "&#226;">
+<!ENTITY acute "&#180;">
+<!ENTITY AElig "&#198;">
+<!ENTITY aelig "&#230;">
+<!ENTITY Agrave "&#192;">
+<!ENTITY agrave "&#224;">
+<!ENTITY alefsym "&#8501;">
+<!ENTITY Alpha "&#913;">
+<!ENTITY alpha "&#945;">
+<!ENTITY amp "&#38;">
+<!ENTITY and "&#8869;">
+<!ENTITY ang "&#8736;">
+<!ENTITY Aring "&#197;">
+<!ENTITY aring "&#229;">
+<!ENTITY asymp "&#8776;">
+<!ENTITY Atilde "&#195;">
+<!ENTITY atilde "&#227;">
+<!ENTITY Auml "&#196;">
+<!ENTITY auml "&#228;">
+<!ENTITY bdquo "&#8222;">
+<!ENTITY Beta "&#914;">
+<!ENTITY beta "&#946;">
+<!ENTITY brvbar "&#166;">
+<!ENTITY bull "&#8226;">
+<!ENTITY cap "&#8745;">
+<!ENTITY Ccedil "&#199;">
+<!ENTITY ccedil "&#231;">
+<!ENTITY cedil "&#184;">
+<!ENTITY cent "&#162;">
+<!ENTITY Chi "&#935;">
+<!ENTITY chi "&#967;">
+<!ENTITY circ "&#710;">
+<!ENTITY clubs "&#9827;">
+<!ENTITY cong "&#8773;">
+<!ENTITY copy "&#169;">
+<!ENTITY crarr "&#8629;">
+<!ENTITY cup "&#8746;">
+<!ENTITY curren "&#164;">
+<!ENTITY dagger "&#8224;">
+<!ENTITY Dagger "&#8225;">
+<!ENTITY darr "&#8595;">
+<!ENTITY dArr "&#8659;">
+<!ENTITY deg "&#176;">
+<!ENTITY Delta "&#916;">
+<!ENTITY delta "&#948;">
+<!ENTITY diams "&#9830;">
+<!ENTITY divide "&#247;">
+<!ENTITY Eacute "&#201;">
+<!ENTITY eacute "&#233;">
+<!ENTITY Ecirc "&#202;">
+<!ENTITY ecirc "&#234;">
+<!ENTITY Egrave "&#200;">
+<!ENTITY egrave "&#232;">
+<!ENTITY empty "&#8709;">
+<!ENTITY emsp "&#8195;">
+<!ENTITY ensp "&#8194;">
+<!ENTITY epsilon "&#949;">
+<!ENTITY Epsilon "&#917;">
+<!ENTITY equiv "&#8801;">
+<!ENTITY Eta "&#919;">
+<!ENTITY eta "&#951;">
+<!ENTITY ETH "&#208;">
+<!ENTITY eth "&#240;">
+<!ENTITY Euml "&#203;">
+<!ENTITY euml "&#235;">
+<!ENTITY exist "&#8707;">
+<!ENTITY fnof "&#402;">
+<!ENTITY forall "&#8704;">
+<!ENTITY frac12 "&#189;">
+<!ENTITY frac14 "&#188;">
+<!ENTITY frac34 "&#190;">
+<!ENTITY frasl "&#8260;">
+<!ENTITY Gamma "&#915;">
+<!ENTITY gamma "&#947;">
+<!ENTITY ge "&#8805;">
+<!ENTITY gt "&#62;">
+<!ENTITY harr "&#8596;">
+<!ENTITY hArr "&#8660;">
+<!ENTITY hearts "&#9829;">
+<!ENTITY hellip "&#8230;">
+<!ENTITY Iacute "&#205;">
+<!ENTITY iacute "&#237;">
+<!ENTITY Icirc "&#206;">
+<!ENTITY icirc "&#238;">
+<!ENTITY iexcl "&#161;">
+<!ENTITY Igrave "&#204;">
+<!ENTITY igrave "&#236;">
+<!ENTITY image "&#8465;">
+<!ENTITY infin "&#8734;">
+<!ENTITY int "&#8747;">
+<!ENTITY Iota "&#921;">
+<!ENTITY iota "&#953;">
+<!ENTITY iquest "&#191;">
+<!ENTITY isin "&#8712;">
+<!ENTITY Iuml "&#207;">
+<!ENTITY iuml "&#239;">
+<!ENTITY Kappa "&#922;">
+<!ENTITY kappa "&#954;">
+<!ENTITY Lambda "&#923;">
+<!ENTITY lambda "&#955;">
+<!ENTITY lang "&#9001;">
+<!ENTITY laquo "&#171;">
+<!ENTITY larr "&#8592;">
+<!ENTITY lArr "&#8656;">
+<!ENTITY lceil "&#8968;">
+<!ENTITY ldquo "&#8220;">
+<!ENTITY le "&#8804;">
+<!ENTITY lfloor "&#8970;">
+<!ENTITY lowast "&#8727;">
+<!ENTITY loz "&#9674;">
+<!ENTITY lrm "&#8206;">
+<!ENTITY lsaquo "&#8249;">
+<!ENTITY lsquo "&#8216;">
+<!ENTITY lt "&#60;">
+<!ENTITY macr "&#175;">
+<!ENTITY mdash "&#8212;">
+<!ENTITY micro "&#181;">
+<!ENTITY middot "&#183;">
+<!ENTITY minus "&#8722;">
+<!ENTITY Mu "&#924;">
+<!ENTITY mu "&#956;">
+<!ENTITY nabla "&#8711;">
+<!ENTITY nbsp "&#160;">
+<!ENTITY ndash "&#8211;">
+<!ENTITY ne "&#8800;">
+<!ENTITY ni "&#8715;">
+<!ENTITY not "&#172;">
+<!ENTITY notin "&#8713;">
+<!ENTITY nsub "&#8836;">
+<!ENTITY Ntilde "&#209;">
+<!ENTITY ntilde "&#241;">
+<!ENTITY Nu "&#925;">
+<!ENTITY nu "&#957;">
+<!ENTITY Oacute "&#211;">
+<!ENTITY oacute "&#243;">
+<!ENTITY Ocirc "&#212;">
+<!ENTITY ocirc "&#244;">
+<!ENTITY OElig "&#338;">
+<!ENTITY oelig "&#339;">
+<!ENTITY Ograve "&#210;">
+<!ENTITY ograve "&#242;">
+<!ENTITY oline "&#8254;">
+<!ENTITY Omega "&#937;">
+<!ENTITY omega "&#969;">
+<!ENTITY Omicron "&#927;">
+<!ENTITY omicron "&#959;">
+<!ENTITY oplus "&#8853;">
+<!ENTITY or "&#8870;">
+<!ENTITY ordf "&#170;">
+<!ENTITY ordm "&#186;">
+<!ENTITY Oslash "&#216;">
+<!ENTITY oslash "&#248;">
+<!ENTITY Otilde "&#213;">
+<!ENTITY otilde "&#245;">
+<!ENTITY otimes "&#8855;">
+<!ENTITY Ouml "&#214;">
+<!ENTITY ouml "&#246;">
+<!ENTITY para "&#182;">
+<!ENTITY part "&#8706;">
+<!ENTITY permil "&#8240;">
+<!ENTITY perp "&#8869;">
+<!ENTITY Phi "&#934;">
+<!ENTITY phi "&#966;">
+<!ENTITY Pi "&#928;">
+<!ENTITY pi "&#960;">
+<!ENTITY piv "&#982;">
+<!ENTITY plusmn "&#177;">
+<!ENTITY pound "&#163;">
+<!ENTITY prime "&#8242;">
+<!ENTITY Prime "&#8243;">
+<!ENTITY prod "&#8719;">
+<!ENTITY prop "&#8733;">
+<!ENTITY Psi "&#936;">
+<!ENTITY psi "&#968;">
+<!ENTITY quot "&#34;">
+<!ENTITY radic "&#8730;">
+<!ENTITY rang "&#9002;">
+<!ENTITY raquo "&#187;">
+<!ENTITY rarr "&#8594;">
+<!ENTITY rArr "&#8658;">
+<!ENTITY rceil "&#8969;">
+<!ENTITY rdquo "&#8221;">
+<!ENTITY real "&#8476;">
+<!ENTITY reg "&#174;">
+<!ENTITY rfloor "&#8971;">
+<!ENTITY Rho "&#929;">
+<!ENTITY rho "&#961;">
+<!ENTITY rlm "&#8207;">
+<!ENTITY rsaquo "&#8250;">
+<!ENTITY rsquo "&#8217;">
+<!ENTITY sbquo "&#8218;">
+<!ENTITY Scaron "&#352;">
+<!ENTITY scaron "&#353;">
+<!ENTITY sdot "&#8901;">
+<!ENTITY sect "&#167;">
+<!ENTITY shy "&#173;">
+<!ENTITY Sigma "&#931;">
+<!ENTITY sigma "&#963;">
+<!ENTITY sigmaf "&#962;">
+<!ENTITY sim "&#8764;">
+<!ENTITY spades "&#9824;">
+<!ENTITY sub "&#8834;">
+<!ENTITY sube "&#8838;">
+<!ENTITY sum "&#8721;">
+<!ENTITY sup "&#8835;">
+<!ENTITY sup1 "&#185;">
+<!ENTITY sup2 "&#178;">
+<!ENTITY sup3 "&#179;">
+<!ENTITY supe "&#8839;">
+<!ENTITY szlig "&#223;">
+<!ENTITY Tau "&#932;">
+<!ENTITY tau "&#964;">
+<!ENTITY there4 "&#8756;">
+<!ENTITY Theta "&#920;">
+<!ENTITY theta "&#952;">
+<!ENTITY thetasym "&#977;">
+<!ENTITY thinsp "&#8201;">
+<!ENTITY THORN "&#222;">
+<!ENTITY thorn "&#254;">
+<!ENTITY tilde "&#732;">
+<!ENTITY times "&#215;">
+<!ENTITY trade "&#8482;">
+<!ENTITY Uacute "&#218;">
+<!ENTITY uacute "&#250;">
+<!ENTITY uarr "&#8593;">
+<!ENTITY uArr "&#8657;">
+<!ENTITY Ucirc "&#219;">
+<!ENTITY ucirc "&#251;">
+<!ENTITY Ugrave "&#217;">
+<!ENTITY ugrave "&#249;">
+<!ENTITY uml "&#168;">
+<!ENTITY upsih "&#978;">
+<!ENTITY Upsilon "&#933;">
+<!ENTITY upsilon "&#965;">
+<!ENTITY Uuml "&#220;">
+<!ENTITY uuml "&#252;">
+<!ENTITY weierp "&#8472;">
+<!ENTITY Xi "&#926;">
+<!ENTITY xi "&#958;">
+<!ENTITY Yacute "&#221;">
+<!ENTITY yacute "&#253;">
+<!ENTITY yen "&#165;">
+<!ENTITY Yuml "&#376;">
+<!ENTITY yuml "&#255;">
+<!ENTITY Zeta "&#918;">
+<!ENTITY zeta "&#950;">
+<!ENTITY zwj "&#8205;">
+<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
+
+  /**
+   * A reasonably strict xml declaration.
+   */
+  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
+
+  /**
+   * The beginning of the XML doctype declaration.
+   */
+  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
+
+  /**
+   * The end of the XML docype declaration.
+   */
+  const DOCTYPE_END = ']>';
+
+  /**
+   * A full header for an SVG XML document.
+   */
+  const SVG_XML_HEADER = `${XML_DECL}
+    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
 
     void Promise.all([...diagrams].map(renderOneMarmaid));
   });
@@ -8188,214 +8474,9 @@ $$ \hat{r}_{uh} = \overline{r}_u + \frac{\sum_{u_1\in N(u)} sim(u, u_1)(r_{u_1 h
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 4. Priporočilni sistemi na osnovi znanja  </div>
+<div style="flex:1;width:50%;text-align:right;"> 3. Hibridni priporočilni sistemi  </div>
 </div>
-<h2 id="4.-Priporo%C4%8Dilni-sistemi-na-osnovi-znanja">4. Priporočilni sistemi na osnovi znanja<a class="anchor-link" href="#4.-Priporo%C4%8Dilni-sistemi-na-osnovi-znanja">¶</a></h2><p>■ Uvod</p>
-<p>■ Specifikacija entitet</p>
-<p>■ Specifikacija omejitev in rešitve</p>
-<p>■ Lastnosti priporočilnih sistemov na osnovi znanja</p>
-<p style="margin-bottom:2cm;"></p>
-<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 24 </div>
-<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<div style="display:flex;font-weight:bold;font-size:0.9em;">
-<div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 4. Priporočilni sistemi na osnovi znanja  </div>
-</div>
-<h2 id="%E2%96%A0-Uvod">■ Uvod<a class="anchor-link" href="#%E2%96%A0-Uvod">¶</a></h2><h5 id="Def.-Priporo%C4%8Dilni-sistemi-na-osnovi-znanja-so-uporabni-v-primerih-ko-ocen-uporabnikov-ni-na-voljo-zaradi-specifi%C4%8Dnosti-entitet-(redki-nakupi,-...).-Zato-se-zana%C5%A1ajo-na-ekspertne-sisteme,-ki-uporabijo-specifi%C4%8Dne-informacije,-predvsem-podatke-o-entitetah.">Def. Priporočilni sistemi na osnovi znanja so uporabni v primerih ko ocen uporabnikov ni na voljo zaradi specifičnosti entitet (redki nakupi, ...). Zato se zanašajo na ekspertne sisteme, ki uporabijo specifične informacije, predvsem podatke o entitetah.<a class="anchor-link" href="#Def.-Priporo%C4%8Dilni-sistemi-na-osnovi-znanja-so-uporabni-v-primerih-ko-ocen-uporabnikov-ni-na-voljo-zaradi-specifi%C4%8Dnosti-entitet-(redki-nakupi,-...).-Zato-se-zana%C5%A1ajo-na-ekspertne-sisteme,-ki-uporabijo-specifi%C4%8Dne-informacije,-predvsem-podatke-o-entitetah.">¶</a></h5><p>Priporočila uporabniku so generirana <strong>neodvisno od ocen uporabnikov</strong>.</p>
-<p>Delijo se na sisteme</p>
-<ol>
-<li>Na <strong>osnovi omejitev</strong> (angl. Constraint-based)</li>
-<li>Na <strong>osnovi primerov</strong> (angl. case-based)</li>
-</ol>
-<br/>
-<p>V obeh primerih mora uporabnik <strong>specificirati svoje zahteve</strong> tako, da sistem najde neprazno množico priporočil, sicer mora svoje zahteve modificirati. Zato so so priporočilni sistemi na osnovi znanja bližje <strong>pogovornim</strong> priporočilnim sistemom.</p>
-<br/>
-<p>Priporočilni sistemi na osnovi omejitev priporoča entitete, ki so podobne specificiranim entitetam. Podobnost meri z merami podobnosti na znanih metapodatkih in informacijah o entitah.</p>
-<p>Komponente priporočilnega sistema na osnovi omejitev so</p>
-<ul>
-<li>specifikacija entitet</li>
-<li>Specifikacija omejitev in rešitve</li>
-</ul>
-<p style="margin-bottom:2cm;"></p>
-<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 25 </div>
-<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<div style="display:flex;font-weight:bold;font-size:0.9em;">
-<div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 4. Priporočilni sistemi na osnovi znanja </div>
-</div>
-<h2 id="%E2%96%A0-Specifikacija-entitet">■ Specifikacija entitet<a class="anchor-link" href="#%E2%96%A0-Specifikacija-entitet">¶</a></h2><h5 id="Def.:-Specifikacija-entitet-je-natan%C4%8Dnej%C5%A1a-tehni%C4%8Dna-in-druga-specifikacija-priporo%C4%8Danih-entitet,-kar-omogo%C4%8Da-priporo%C4%8Danje-na-osnovi-znanja.">Def.: Specifikacija entitet je natančnejša tehnična in druga specifikacija priporočanih entitet, kar omogoča priporočanje na osnovi znanja.<a class="anchor-link" href="#Def.:-Specifikacija-entitet-je-natan%C4%8Dnej%C5%A1a-tehni%C4%8Dna-in-druga-specifikacija-priporo%C4%8Danih-entitet,-kar-omogo%C4%8Da-priporo%C4%8Danje-na-osnovi-znanja.">¶</a></h5><p>Primeri takih specifikacij so:</p>
-<ul>
-<li>tehnična specifikacija digitalne kamere: ločljivost, leče, spomin, ..., cena, dostopnost, čakalni čas, ...</li>
-<li>tehnična specifikacia kuhinjdkega pripomočka</li>
-<li>lastnosti turistične destinacije</li>
-<li>lastnosti hotela</li>
-<li>...</li>
-</ul>
-<p style="margin-bottom:2cm;"></p>
-<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 27 </div>
-<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<div style="display:flex;font-weight:bold;font-size:0.9em;">
-<div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 4. Priporočilni sistemi na osnovi znanja  </div>
-</div>
-<h2 id="%E2%96%A0-Specifikacija-omejitev-in-re%C5%A1itve">■ Specifikacija omejitev in rešitve<a class="anchor-link" href="#%E2%96%A0-Specifikacija-omejitev-in-re%C5%A1itve">¶</a></h2><h4 id="Def.:-Omejitve-so-pravila-za-dovoljene-vrednosti-opisov-entitet-,-na-podlagi-katerih-sistem-lahko-izbere-skupino-entitet-za-uporabnika.">Def.: Omejitve so pravila za dovoljene vrednosti opisov entitet , na podlagi katerih sistem lahko izbere skupino entitet za uporabnika.<a class="anchor-link" href="#Def.:-Omejitve-so-pravila-za-dovoljene-vrednosti-opisov-entitet-,-na-podlagi-katerih-sistem-lahko-izbere-skupino-entitet-za-uporabnika.">¶</a></h4><p>Formalna oblika takih pravil je <strong>problem zadovoljevanja omejitev</strong> (angl. constraint satisfaction problem) in je predstavlje kot par
-$$ (V, C), $$
-kjer je</p>
-<ul>
-<li>$V=V_U \cup V_{PROD}$ je množica spremenljivk;</li>
-<li>$C=C_R \cup C_F \cup C_{PROD}$ je omejitev, ki določajo dovoljene kombinacije vrednosti spremenljivk;</li>
-</ul>
-<p>Za razumevanje si izberimo nakup fotoaparata.</p>
-<h5 id="Lastnosti-uporabnikov-$V_U$">Lastnosti uporabnikov $V_U$<a class="anchor-link" href="#Lastnosti-uporabnikov-$V_U$">¶</a></h5><p>Za priporočanje lastnosti uporabnikov. Primeri so <em>nivo poznavanja fotografije</em>, <em>finančne zmnožnosti</em> itd.</p>
-<h5 id="Lastnosti-entitet-$V_%7BPROD%7D$">Lastnosti entitet $V_{PROD}$<a class="anchor-link" href="#Lastnosti-entitet-$V_%7BPROD%7D$">¶</a></h5><p>Lastnosti produktov so lahko tehnične specifikacije kot <em>Ločljivost slike</em>, <em>Podprti protokoli komunikacije, npr. micro USB</em>, <em>cena</em>, itd.</p>
-<h5 id="Omejitve-$C_R$">Omejitve $C_R$<a class="anchor-link" href="#Omejitve-$C_R$">¶</a></h5><p>Omejitve so splošne omejitve na področju npr. <em>ekspertiza uporabnika = nizka -&gt; avtomatske nastavitve so na voljo</em>, ipd.</p>
-<h5 id="Pogoji-filtriranja-$C_F$">Pogoji filtriranja $C_F$<a class="anchor-link" href="#Pogoji-filtriranja-$C_F$">¶</a></h5><p>Dodatne omejitve pri izboru, npr <em>visoka ločljivost -&gt; cena &gt;</em>, itd</p>
-<h5 id="Omejitve-entitet-$C_%7BPROD%7D$">Omejitve entitet $C_{PROD}$<a class="anchor-link" href="#Omejitve-entitet-$C_%7BPROD%7D$">¶</a></h5><p>Omejitve entitet, ki držijo v splošnem, npr. <em>območje zaslonk -&gt; osvetlitveni časi</em> itd.</p>
-<br/>
-<p><strong>Rešitev problema zadovoljevanja omejitev</strong> je <strong>naloga priporočilnega sistema</strong>: prireditev vrednosti spremenljivkam iz $V$ tako, da so izpolnjene omejitev it $C$.</p>
-<p style="margin-bottom:2cm;"></p>
-<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 28 </div>
-<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<div style="display:flex;font-weight:bold;font-size:0.9em;">
-<div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 4. Priporočilni sistemi na osnovi znanja  </div>
-</div>
-<h2 id="%E2%96%A0-Lastnosti-priporo%C4%8Dilnih-sistemov-na-osnovi-omejitev">■ Lastnosti priporočilnih sistemov na osnovi omejitev<a class="anchor-link" href="#%E2%96%A0-Lastnosti-priporo%C4%8Dilnih-sistemov-na-osnovi-omejitev">¶</a></h2><h5 id="Prednosti">Prednosti<a class="anchor-link" href="#Prednosti">¶</a></h5><ul>
-<li>ne potrebuje uporabnikovih priporočil</li>
-<li>ni občutljiv na redkost podatkov</li>
-<li>ni občutljiv na problem hladnega zagona</li>
-</ul>
-<h5 id="Slabosti">Slabosti<a class="anchor-link" href="#Slabosti">¶</a></h5><ul>
-<li>velik vložek v opise uporanbikov in entitet</li>
-<li>zapleteni algoritmi priporočanja</li>
-</ul>
-<p style="margin-bottom:2cm;"></p>
-<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 29 </div>
-<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<div style="display:flex;font-weight:bold;font-size:0.9em;">
-<div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 4. Priporočilni sistemi na osnovi znanja  </div>
-</div>
-<h2 id="%E2%96%A0-Priporo%C4%8Dilni-sistemi-na-osnovi-primerov">■ Priporočilni sistemi na osnovi primerov<a class="anchor-link" href="#%E2%96%A0-Priporo%C4%8Dilni-sistemi-na-osnovi-primerov">¶</a></h2><p>Priporočilni sistemi na osnovi primerov priporoča entitete, ki so <strong>podobne specificiranim entitetam</strong>. Podobnost meri z merami podobnosti na znanih metapodatkih in informacijah o entitah. Te podobnosti ne uporabljajo ocen uporabnikov - to bi bil vsebinski priporočilni sistem.</p>
-<p>Osnova postopkov je <strong>priporočanje entitet</strong> kot jih je priporočal sistem v preteklih <strong>podobnih primerih</strong>.</p>
-<p style="margin-bottom:2cm;"></p>
-<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 30 </div>
-<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<div style="display:flex;font-weight:bold;font-size:0.9em;">
-<div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 4. Priporočilni sistemi na osnovi znanja  </div>
-</div>
-<h2 id="%E2%96%A0-Potek-delovanja-priporo%C4%8Dilnega-sistema-na-osnovi-primerov">■ Potek delovanja priporočilnega sistema na osnovi primerov<a class="anchor-link" href="#%E2%96%A0-Potek-delovanja-priporo%C4%8Dilnega-sistema-na-osnovi-primerov">¶</a></h2><p>Koraki delovanje prikazuje spodnja slika.</p>
-<figure>
-<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/UPK_DataImgs/master/RecSysCaseBased_SLO.png" style="float: center; width: 60%;"/>
-<figcaption><center> Slika: Koraki delovanja priporočilnega sistema na osnovi primerov.
-  </center></figcaption>
-</figure>
-<p>Pojasnila korakov:</p>
-<table border="1" style="width:80%">
-<tr>
-<td style="text-align:left;width:5em"><b>Korak</b></td>
-<td style="text-align:left;width:14em"><b>Razlaga</b></td>
-</tr>
-<tr>
-<td style="text-align:left;width:5em"> 1. Naloži nov problem </td>
-<td style="text-align:left;width:14em"> Ob novi zahtevi uporabnika sistem formulira nov primer problema. Hkrati z novim primerom dopolni domenski model. </td>
-</tr>
-<tr>
-<td style="text-align:left;width:5em"> 2. Ponovna uporaba </td>
-<td style="text-align:left;width:14em"> Sistem glede na nov primer poišče podpobne primere v knjižnici primerov in jih pripravi za adaptacijo.  </td>
-</tr>
-<tr>
-<td style="text-align:left;width:5em"> 3. Adaptacija </td>
-<td style="text-align:left;width:14em"> Sistem podobne primere adaptira glede na novo zahtevo.  </td>
-</tr>
-<tr>
-<td style="text-align:left;width:5em"> 4. Pregled adaptacije </td>
-<td style="text-align:left;width:14em"> Sistem podpobne primere pregleda glede ustreznosti. Pri tem lahko k sodelovanju povabi tudi uporabnika. Sam pregled primerov uporablja domenski model in ga sproti dopolnjuje. Glede na sma potek adaptacije se sistem po potrebi vrača v korak 3. in poizkuša z novimi primeri. </td>
-</tr>
-<tr>
-<td style="text-align:left;width:5em"> 5. Uporaba in hramba </td>
-<td style="text-align:left;width:14em"> Sprejet adaptiran primer sistem doda v knjižnico primerov in rezultat ponudi uporabniku.  </td>
-</tr>
-</table>
-<p style="margin-bottom:1cm;"></p>
-<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 31 </div>
-<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<div style="display:flex;font-weight:bold;font-size:0.9em;">
-<div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 5. Hibridni priporočilni sistemi  </div>
-</div>
-<h2 id="5.-Hibridni-priporo%C4%8Dilni-sistemi">5. Hibridni priporočilni sistemi<a class="anchor-link" href="#5.-Hibridni-priporo%C4%8Dilni-sistemi">¶</a></h2><p>■ Uvod</p>
+<h2 id="3.-Hibridni-priporo%C4%8Dilni-sistemi">3. Hibridni priporočilni sistemi<a class="anchor-link" href="#3.-Hibridni-priporo%C4%8Dilni-sistemi">¶</a></h2><p>■ Uvod</p>
 <p>■ Arhitekture hibridnih priporočilnih sistemov</p>
 <p>■ Vzporedni hibridni priporočilni sistem</p>
 <p>■ Cevovodni hibridni priporočilni sistem</p>
@@ -8414,7 +8495,7 @@ kjer je</p>
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;">  5. Hibridni priporočilni sistemi  </div>
+<div style="flex:1;width:50%;text-align:right;">  3. Hibridni priporočilni sistemi  </div>
 </div>
 <h2 id="%E2%96%A0-Uvod">■ Uvod<a class="anchor-link" href="#%E2%96%A0-Uvod">¶</a></h2><p><strong>Zakaj hibridni sistemi</strong>: vsak od pristopol ima <strong>specifične pomanjkljivosti</strong> in <strong>specifične predsnosti</strong>, ki so med sabo delno komplementarne. Tako lahko kombiniranje pristopov vodi do boljših rezultatov.</p>
 <p>Osnovni pregled virov informacij, ki jih posamezni pristop uporabi, podaja spodnja tabela:</p>
@@ -8463,7 +8544,7 @@ kjer je</p>
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 5. Hibridni priporočilni sistemi  </div>
+<div style="flex:1;width:50%;text-align:right;"> 3. Hibridni priporočilni sistemi  </div>
 </div>
 <h2 id="%E2%96%A0-Arhitekture-hibridnih-priporo%C4%8Dilnih-sistemov">■ Arhitekture hibridnih priporočilnih sistemov<a class="anchor-link" href="#%E2%96%A0-Arhitekture-hibridnih-priporo%C4%8Dilnih-sistemov">¶</a></h2><p>Hibridni priporočilni sistemi <strong>kombinirajo pristope predstavljenih treh pristopov</strong> (vsebinski, sodelovalni, na osnovi znanja). Namen kombiniranja je odpravljanje tipičnih težav posameznega pristopa.</p>
 <br/>
@@ -8489,7 +8570,7 @@ Glede na način te kombinacije jih delimo na:
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 5. Hibridni priporočilni sistemi </div>
+<div style="flex:1;width:50%;text-align:right;"> 3. Hibridni priporočilni sistemi </div>
 </div>
 <h2 id="%E2%96%A0-Monolitni-hibridni-priporo%C4%8Dilni-sistem">■ Monolitni hibridni priporočilni sistem<a class="anchor-link" href="#%E2%96%A0-Monolitni-hibridni-priporo%C4%8Dilni-sistem">¶</a></h2><h5 id="Def.-Monolitni-hibridni-priporo%C4%8Dilni-sistem-vklju%C4%8Duje-en-sam-sistem---modul,-ki-kombinira-razli%C4%8Dne-pristope-priporo%C4%8Danja">Def. Monolitni hibridni priporočilni sistem vključuje en sam sistem - modul, ki kombinira različne pristope priporočanja<a class="anchor-link" href="#Def.-Monolitni-hibridni-priporo%C4%8Dilni-sistem-vklju%C4%8Duje-en-sam-sistem---modul,-ki-kombinira-razli%C4%8Dne-pristope-priporo%C4%8Danja">¶</a></h5><img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/UPK_DataImgs/master/RecSysHybMonolitic_SLO.png" style="float: center; width: 70%"/>
 <p>Za kombiniranje rešitev skrbi hibridni modul, ki izkorišča različne tipe podatkov:</p>
@@ -8521,7 +8602,7 @@ in jih sestavi v optimalno priporočilo.</li>
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 5. Hibridni priporočilni sistemi  </div>
+<div style="flex:1;width:50%;text-align:right;"> 3. Hibridni priporočilni sistemi  </div>
 </div>
 <h2 id="%E2%96%A0-Vzporedni-hibridni-priporo%C4%8Dilni-sistem">■ Vzporedni hibridni priporočilni sistem<a class="anchor-link" href="#%E2%96%A0-Vzporedni-hibridni-priporo%C4%8Dilni-sistem">¶</a></h2><h5 id="Def.-Vzporedni-hibridni-priporo%C4%8Dilni-sistem-vklju%C4%8Duje-lo%C4%8Dene-pristope,-ki-te%C4%8Dejo-vzporedno,-in-jih-nato-kombinira-v-kon%C4%8Dno-priporo%C4%8Dilo.">Def. Vzporedni hibridni priporočilni sistem vključuje ločene pristope, ki tečejo vzporedno, in jih nato kombinira v končno priporočilo.<a class="anchor-link" href="#Def.-Vzporedni-hibridni-priporo%C4%8Dilni-sistem-vklju%C4%8Duje-lo%C4%8Dene-pristope,-ki-te%C4%8Dejo-vzporedno,-in-jih-nato-kombinira-v-kon%C4%8Dno-priporo%C4%8Dilo.">¶</a></h5><img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/UPK_DataImgs/master/RecSysHybParallel_SLO.png" style="float: center; width: 70%"/>
 <br/>
@@ -8546,7 +8627,7 @@ in jih sestavi v optimalno priporočilo.</li>
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 5. Hibridni priporočilni sistemi  </div>
+<div style="flex:1;width:50%;text-align:right;"> 3. Hibridni priporočilni sistemi  </div>
 </div>
 <h2 id="%E2%96%A0-Cevovodni-hibridni-priporo%C4%8Dilni-sistem">■ Cevovodni hibridni priporočilni sistem<a class="anchor-link" href="#%E2%96%A0-Cevovodni-hibridni-priporo%C4%8Dilni-sistem">¶</a></h2><h5 id="Def.-Cevovodni-hibridni-priporo%C4%8Dilni-sistem-zaporedno-postopoma-filtrira-seznam-entitet-in-s-tem-pripravi-kon%C4%8Den-seznam-priporo%C4%8Denih-entitet.">Def. Cevovodni hibridni priporočilni sistem zaporedno postopoma filtrira seznam entitet in s tem pripravi končen seznam priporočenih entitet.<a class="anchor-link" href="#Def.-Cevovodni-hibridni-priporo%C4%8Dilni-sistem-zaporedno-postopoma-filtrira-seznam-entitet-in-s-tem-pripravi-kon%C4%8Den-seznam-priporo%C4%8Denih-entitet.">¶</a></h5><img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/UPK_DataImgs/master/RecSysHybPipelined_SLO.png" style="float: center; width: 70%"/>
 <br/>
@@ -8570,150 +8651,9 @@ in jih sestavi v optimalno priporočilo.</li>
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 6. Ovrednotenje priporočilnih sistemov  </div>
-</div>
-<h2 id="6.-Ovrednotenje-priporo%C4%8Dilnih-sistemov">6. Ovrednotenje priporočilnih sistemov<a class="anchor-link" href="#6.-Ovrednotenje-priporo%C4%8Dilnih-sistemov">¶</a></h2><p>■ Uvod</p>
-<p>■ Koraki načrtovanja eksperimenta</p>
-<p>■ Nesprotni poskus (angl. offline experiments)</p>
-<p>■ Sprotni poskus (angl. online experiments)</p>
-<p>■ Uporabniški poskusi (angl. user experiments)</p>
-<p style="margin-bottom:0.5cm;"></p>
-<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 38 </div>
-<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<div style="display:flex;font-weight:bold;font-size:0.9em;">
-<div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 6. Ovrednotenje priporočilnih sistemov  </div>
-</div>
-<h2 id="%E2%96%A0-Uvod">■ Uvod<a class="anchor-link" href="#%E2%96%A0-Uvod">¶</a></h2><p>Ovrednostenje priporočilnih sistemov temelji na</p>
-<ul>
-<li>izboru testne sheme</li>
-<li>metrik uspešnosti</li>
-</ul>
-<p>Metrike uspešnosti so hkrati tudi merila za pomembne lastnosti priporočilnih sistemov. Spoznali jih bomo v naslednjem podpoglavju.</p>
-<p>Testne sheme bomo natančneje obravnavali v kansejših poglavjih, sedaj le osnovni pojmi:</p>
-<ul>
-<li>nesprotni poskus (angl. offline experiments)</li>
-<li>sprotni poskus (angl. online experiments)</li>
-<li>uporabniški poskusi (angl. user experiments)</li>
-</ul>
-<p style="margin-bottom:2cm;"></p>
-<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 39 </div>
-<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<div style="display:flex;font-weight:bold;font-size:0.9em;">
-<div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;">  6. Ovrednotenje priporočilnih sistemov </div>
-</div>
-<h2 id="%E2%96%A0-Koraki-na%C4%8Drtovanja-eksperimenta">■ Koraki načrtovanja eksperimenta<a class="anchor-link" href="#%E2%96%A0-Koraki-na%C4%8Drtovanja-eksperimenta">¶</a></h2><p>Pomembni koraki so:</p>
-<h4 id="1.-Postavljanje-hipotez">1. Postavljanje hipotez<a class="anchor-link" href="#1.-Postavljanje-hipotez">¶</a></h4><p>Hipoteza je predlog pojasnila nekega pojava ali možna razlaga zanj. V našem okviru je to dilema ali trditev, ki jo želimo natančno specificirati in ovrednostiti s poskusom.</p>
-<h4 id="2.-Kontrolirane-spremenljivke">2. Kontrolirane spremenljivke<a class="anchor-link" href="#2.-Kontrolirane-spremenljivke">¶</a></h4><p>Katere spremenljivke (nastavitve sistema, privzetke o uporabnikih, privzetke o vsebinah ipd) želimo kontrolirati in/ali nastavljati v eksperimentu? Očitno so neposredno vezane na hipoteze, ki jih preverjamo.</p>
-<p>Pomembno je, da je kontroliranje izbranih spremenljivk praktično res <strong>izvedljivo.</strong></p>
-<h4 id="3.-Posplo%C5%A1ljivost-rezultatov">3. Posplošljivost rezultatov<a class="anchor-link" href="#3.-Posplo%C5%A1ljivost-rezultatov">¶</a></h4><p>V kakšnem okviru dobljeni rezultati zares veljajo?</p>
-<p>Za katere skupine uporabnikov - za vse ali le za podskupino, ki je sodelovala v poskusu?</p>
-<p>Za katere skupine entitet veljajo rezultat?</p>
-<p style="margin-bottom:2cm;"></p>
-<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 40 </div>
-<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<div style="display:flex;font-weight:bold;font-size:0.9em;">
-<div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 6. Ovrednotenje priporočilnih sistemov  </div>
-</div>
-<h2 id="%E2%96%A0-Nesprotni-poskusi-(angl.-offline-experiments)">■ Nesprotni poskusi (angl. offline experiments)<a class="anchor-link" href="#%E2%96%A0-Nesprotni-poskusi-(angl.-offline-experiments)">¶</a></h2><h4 id="Def.:-Poskus-je-nesproten,-%C4%8De-analiziramo-izklju%C4%8Dno-podatke,-ki-so-bili-zbrani-v-preteklosti.">Def.: Poskus je nesproten, če analiziramo izključno podatke, ki so bili zbrani v preteklosti.<a class="anchor-link" href="#Def.:-Poskus-je-nesproten,-%C4%8De-analiziramo-izklju%C4%8Dno-podatke,-ki-so-bili-zbrani-v-preteklosti.">¶</a></h4><p>Praktično to pomeni, da je sodelovanje uproabnikov in sistema končano in analiziramo pretekle rezultate.</p>
-<p>Pomembna omejitev je dejstvo, da z vmesnimi rezultati poskusa ne moremo vplivati na sam potek poskusa.</p>
-<p>Prednost nesprotnih poskusov je, da ne zahtevajo sodelovanja testnih uporabnikov, kar celoten postopek bistveno poenostavi.</p>
-<br/>
-<p>Elementi nesprotnih poskusov so:</p>
-<ul>
-<li>zbiranje uporabniških podatkov</li>
-<li>simulacija obnašanja uporabnikov</li>
-</ul>
-<p style="margin-bottom:1cm;"></p>
-<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 41 </div>
-<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<div style="display:flex;font-weight:bold;font-size:0.9em;">
-<div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 6. Ovrednotenje priporočilnih sistemov  </div>
-</div>
-<h2 id="%E2%96%A0-Sprotni-poskus-(angl.-online-experiments)">■ Sprotni poskus (angl. online experiments)<a class="anchor-link" href="#%E2%96%A0-Sprotni-poskus-(angl.-online-experiments)">¶</a></h2><h4 id="Def.:-Poskus-je-sproten,-%C4%8De-v-poteku-zbiranja-podatkov-aktivno-sodelujejo-uporabniki.">Def.: Poskus je sproten, če v poteku zbiranja podatkov aktivno sodelujejo uporabniki.<a class="anchor-link" href="#Def.:-Poskus-je-sproten,-%C4%8De-v-poteku-zbiranja-podatkov-aktivno-sodelujejo-uporabniki.">¶</a></h4><p>S tem postane poskus bolj zapleten in težji za izvedbo, pridobimo pa <strong>sprotni vpliv na potek poskusa</strong> v odvisnosti od delnih rezultatov.</p>
-<p>Predmet sprotnih poskusov je navadno <strong>študij sprememb obnašanja uporbnikov</strong> pri danih pogojih.</p>
-<p>Razmah sprotnih poskusov so prinesla socialna omrežja za rekrutažo testnih uporabnikov in enostavna implementacija spletnih storitev.</p>
-<p style="margin-bottom:2cm;"></p>
-<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 42 </div>
-<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<div style="display:flex;font-weight:bold;font-size:0.9em;">
-<div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 6. Ovrednotenje priporočilnih sistemov  </div>
-</div>
-<h2 id="%E2%96%A0-Uporabni%C5%A1ki-poskusi-(angl.-user-experiments)">■ Uporabniški poskusi (angl. user experiments)<a class="anchor-link" href="#%E2%96%A0-Uporabni%C5%A1ki-poskusi-(angl.-user-experiments)">¶</a></h2><h4 id="Def.:-Poskus-je-uporabni%C5%A1ki,-%C4%8De-testni-uporabniki-opravljajo-posebej-na%C4%8Drtovane-aktivnosti-v-zvezi-s-preverjano-hipotezo.">Def.: Poskus je uporabniški, če testni uporabniki opravljajo posebej načrtovane aktivnosti v zvezi s preverjano hipotezo.<a class="anchor-link" href="#Def.:-Poskus-je-uporabni%C5%A1ki,-%C4%8De-testni-uporabniki-opravljajo-posebej-na%C4%8Drtovane-aktivnosti-v-zvezi-s-preverjano-hipotezo.">¶</a></h4><p>Navadno gre za posebej <strong>načrtovane</strong> in implementirane <strong>uporabniške scenarije</strong>, med izvajanjem katerih testni uporabniki na impliciten in ekspliciten način prispevajo <strong>povratno informacijo</strong> - testne podatke.</p>
-<p>Prednost uporabniških poskusov je v možnosti <strong>eksplicitne povratne informacije testnih uporabnikov</strong>.</p>
-<p>Slabosti uporabniških poskusov so cena izvedbe in reprezentativnost testnih uporabnikov.</p>
-<p style="margin-bottom:2cm;"></p>
-<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 43 </div>
-<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<div style="display:flex;font-weight:bold;font-size:0.9em;">
-<div style="flex:1;width:50%;"> Priporočilni sistemi </div>
 <div style="flex:1;width:50%;text-align:right;"> 4.4. Priporočilni sistemi  </div>
 </div>
-<h2 id="7.-Mere-uspe%C5%A1nosti-priporo%C4%8Dilnih-sistemov">7. Mere uspešnosti priporočilnih sistemov<a class="anchor-link" href="#7.-Mere-uspe%C5%A1nosti-priporo%C4%8Dilnih-sistemov">¶</a></h2><p>■ Natančnost napovedi</p>
+<h2 id="4.-Mere-uspe%C5%A1nosti-priporo%C4%8Dilnih-sistemov">4. Mere uspešnosti priporočilnih sistemov<a class="anchor-link" href="#4.-Mere-uspe%C5%A1nosti-priporo%C4%8Dilnih-sistemov">¶</a></h2><p>■ Natančnost napovedi</p>
 <p>■ Pokritost</p>
 <p>■ Zanesljivost</p>
 <p>■ Zaupanje</p>
@@ -8741,7 +8681,7 @@ in jih sestavi v optimalno priporočilo.</li>
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 7. Mere uspešnosti priporočilnih sistemov  </div>
+<div style="flex:1;width:50%;text-align:right;"> 4. Mere uspešnosti priporočilnih sistemov  </div>
 </div>
 <h2 id="%E2%96%A0-Natan%C4%8Dnost-napovedi-(angl.-Prediction-accuracy)-(1)">■ Natančnost napovedi (angl. Prediction accuracy) (1)<a class="anchor-link" href="#%E2%96%A0-Natan%C4%8Dnost-napovedi-(angl.-Prediction-accuracy)-(1)">¶</a></h2><h4 id="Def.-Natan%C4%8Dnost-napovedi-merimo-z-ujemanjem-priporo%C4%8Dil-sistema-s-%22pravimi-vrednostmi%22.">Def. Natančnost napovedi merimo z ujemanjem priporočil sistema s "pravimi vrednostmi".<a class="anchor-link" href="#Def.-Natan%C4%8Dnost-napovedi-merimo-z-ujemanjem-priporo%C4%8Dil-sistema-s-%22pravimi-vrednostmi%22.">¶</a></h4><p>Obstaja več različih mer natančnosti, ki so uporabne ob različnih predpostavkah. Navajamo najpomembnejše.</p>
 <h4 id="Natan%C4%8Dnost-napovedi-ocen">Natančnost napovedi ocen<a class="anchor-link" href="#Natan%C4%8Dnost-napovedi-ocen">¶</a></h4><p>Za znane vrednosti ocen $r_{uh}$ parov $(u,h)\in T$ in (s priporočilnim sistemom) ocenjene vrednosti ocen $\hat{r}_{uh}$ izmerimo napako z naslednjimi merami.</p>
@@ -8750,11 +8690,15 @@ in jih sestavi v optimalno priporočilo.</li>
 <ol>
 <li><p><strong>Srednja kvadratična napaka (angl. Root Mean Squared Error, RMSE)</strong>:
 Srednja kvadratična napaka je dana z enačbo
-$$ \RMSE(r,\hat{r}) = \sqrt{\frac{1}{|T|}\sum_{(u,h)\in T} (\hat{r}_{uh}-r_{uh})^2}.  $$</p>
+$$ 
+\RMSE(r,\hat{r}) = \sqrt{\frac{1}{|T|}\sum_{(u,h)\in T} (\hat{r}_{uh}-r_{uh})^2}.  
+$$</p>
 </li>
 <li><p><strong>Srednja absolutna napaka (angl. Mean Absolte Error, MAE)</strong>:
 Srednja absolutna napaka dana z enačbo
-$$ \MAE(r,\hat{r}) = \sqrt{\frac{1}{|T|}\sum_{(u,h)\in T} |\hat{r}_{uh}-r_{uh}|}.  $$</p>
+$$ 
+\MAE(r,\hat{r}) = \sqrt{\frac{1}{|T|}\sum_{(u,h)\in T} |\hat{r}_{uh}-r_{uh}|}.  
+$$</p>
 </li>
 </ol>
 <p style="margin-bottom:2cm;"></p>
@@ -8772,7 +8716,7 @@ $$ \MAE(r,\hat{r}) = \sqrt{\frac{1}{|T|}\sum_{(u,h)\in T} |\hat{r}_{uh}-r_{uh}|}
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 7. Mere uspešnosti priporočilnih sistemov  </div>
+<div style="flex:1;width:50%;text-align:right;"> 4. Mere uspešnosti priporočilnih sistemov  </div>
 </div>
 <h2 id="%E2%96%A0-Natan%C4%8Dnost-napovedi-(angl.-Prediction-accuracy)-(2)">■ Natančnost napovedi (angl. Prediction accuracy) (2)<a class="anchor-link" href="#%E2%96%A0-Natan%C4%8Dnost-napovedi-(angl.-Prediction-accuracy)-(2)">¶</a></h2><h4 id="Natan%C4%8Dnost-napovedi-uporabe">Natančnost napovedi uporabe<a class="anchor-link" href="#Natan%C4%8Dnost-napovedi-uporabe">¶</a></h4><p>Natančnost napovedi uporabnikove ocene, ki bi jo ta podal če bi dano entiteto ocenil, ni vedno indikator dobrega priporočila. Pomembnen vidik je tudi <strong>napoved uporabe</strong>, to je ali bo uporabnik dano entiteto res "uporabil" ali ne.</p>
 <p>Imamo naslednje štiri možnosti:</p>
@@ -8833,11 +8777,11 @@ $$ A = \frac{TP+TN}{TP+FN+FP+TN}  $$</p>
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 7. Mere uspešnosti priporočilnih sistemov  </div>
+<div style="flex:1;width:50%;text-align:right;"> 4. Mere uspešnosti priporočilnih sistemov  </div>
 </div>
 <h2 id="%E2%96%A0-Pokritost-(angl.-Coverage)">■ Pokritost (angl. Coverage)<a class="anchor-link" href="#%E2%96%A0-Pokritost-(angl.-Coverage)">¶</a></h2><p>Pokritost pomeni vključitev tipičnih predstavnikov uporabnikov in entitet. Zato jo delimo glede na naslednje vidike.</p>
 <h5 id="Pokritost-entitet">Pokritost entitet<a class="anchor-link" href="#Pokritost-entitet">¶</a></h5><p>Merimo ga z deležem entitet dane domene, ki jih priporočilni sistem lahko priporoči. Npr. v primeru filmov je to lahko delež filmov, ki jih pokriva baza IMDB. V priumeru produktov trgovine je to delež produktov glede na prodajni katalog.</p>
-<p>Če nas poleg deleža zanima tudi porazdelitev priporočanih entitet, potem uporabimo <strong>Indeks Gini</strong>. Za entitete $h_i\in H$, $n=|H|$  označimo delež, v katerem jih kupci izberejo, s $p_(h_i)$. Indeks Gini je dan z
+<p>Če nas poleg deleža zanima tudi porazdelitev priporočanih entitet, potem uporabimo <strong>Indeks Gini</strong>. Za entitete $h_i\in H$, $n=|H|$  označimo delež, v katerem jih kupci izberejo, s $p(h_i)$. Indeks Gini je dan z
 $$ G = \frac{1}{n-1}\sum_{i=1}^n (2i-n-1) p(h_i) \in [0,1], $$
 kjer so $p(h_i)$ urejeni v naraščajočem vrstnem redu. Index $G=0$ ko so vse entitete izbrane enako pogosto in $G=1$ ko je vedno izbrana ista entiteta.</p>
 <p>Enakomernost porazdelitve meri tudi <strong>Entropija</strong>, dana z
@@ -8866,7 +8810,7 @@ Entropija je $H=0$ ko je vedno izbrana ista entiteta in maksimalno vrednost $H=\
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 7. Mere uspešnosti priporočilnih sistemov  </div>
+<div style="flex:1;width:50%;text-align:right;"> 4. Mere uspešnosti priporočilnih sistemov  </div>
 </div>
 <h2 id="%E2%96%A0-Zanesljivost-(angl.-Confidence)">■ Zanesljivost (angl. Confidence)<a class="anchor-link" href="#%E2%96%A0-Zanesljivost-(angl.-Confidence)">¶</a></h2><p>Zanesljivost priporočilega sistema je <strong>zanesljivost njegovovih priporočil</strong> v smislu njihove ustreznosti za uporabnika.</p>
 <p>Priporočilni sistem lahko skozi postopek izgradnje priporočil tudi ocenjuje njihovo zanesljivost (npr. kot število na intervalu $[0,1]$ ali iz vrednosti $\{1,2,3,4,5\}$) in jih tudi sporoča uporabniku. Ta se nato odloči ali bo sprejel priporočil ali nadaljeval z iskanjem ustreznih entitet.</p>
@@ -8885,7 +8829,7 @@ Entropija je $H=0$ ko je vedno izbrana ista entiteta in maksimalno vrednost $H=\
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 7. Mere uspešnosti priporočilnih sistemov  </div>
+<div style="flex:1;width:50%;text-align:right;"> 4. Mere uspešnosti priporočilnih sistemov  </div>
 </div>
 <h2 id="%E2%96%A0-Zaupanje-(angl.-Trust)">■ Zaupanje (angl. Trust)<a class="anchor-link" href="#%E2%96%A0-Zaupanje-(angl.-Trust)">¶</a></h2><p>Zaupanje priporočilnega sistema označuje <strong>zaupanje uporabnika do sistema</strong>, to je do njegovih priporočil (zanesljivost označuje zaupanje sistema do svojih priporočil).</p>
 <p>Zaupanje je samostojen priblem, ki ga različni priporočilni sistemi različno rešujejo. Ni odvisno le od kvalitete priporočil, ampak tudi od mnenj v socialnih omrežjih in v medijih. Tako podnudniki priporočenih entitet za povečanje zanupanja uporabljajo tudi medijske kampanije.</p>
@@ -8904,7 +8848,7 @@ Entropija je $H=0$ ko je vedno izbrana ista entiteta in maksimalno vrednost $H=\
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 7. Mere uspešnosti priporočilnih sistemov  </div>
+<div style="flex:1;width:50%;text-align:right;"> 4. Mere uspešnosti priporočilnih sistemov  </div>
 </div>
 <h2 id="%E2%96%A0-Novost-(angl.-Novelty)">■ Novost (angl. Novelty)<a class="anchor-link" href="#%E2%96%A0-Novost-(angl.-Novelty)">¶</a></h2><p>Novost v priporočilnih sistemih so <strong>priporočene entitete, ki jih uporabnik še ni poznal</strong> in torej jih ni pričakoval.</p>
 <p>Ker priporočilni sistemi v neki obliki poizkušajo kar se da natančno napovedati uporabnikovo izbiro, posledično <strong>težijo k</strong> vedno manjši raznolikosti in s tem  k majhni <strong>novosti</strong>.</p>
@@ -8928,7 +8872,7 @@ Entropija je $H=0$ ko je vedno izbrana ista entiteta in maksimalno vrednost $H=\
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 7. Mere uspešnosti priporočilnih sistemov  </div>
+<div style="flex:1;width:50%;text-align:right;"> 4. Mere uspešnosti priporočilnih sistemov  </div>
 </div>
 <h2 id="%E2%96%A0-Raznolikost-(angl.-Diversity)">■ Raznolikost (angl. Diversity)<a class="anchor-link" href="#%E2%96%A0-Raznolikost-(angl.-Diversity)">¶</a></h2><p>Lastnost raznolikosti je, da priporočene entitete <strong>niso podobne med seboj</strong>. Njen pomen je v tem, da uporabniku z danim naborom priporočenih entitet predstavimo <strong>širši nabor entitet</strong> in da s tem uporabnika hitreje pripeljemo do zanj optimalnega izbora.</p>
 <p>Algoritmično dovolj veliko raznolikost dosežemo z nadzorovanjem podobnosti entitet. Iz nabora najboljših (najbolje ocenjenih) entitet tako izberemo med sabo <strong>dovolj različne</strong>.</p>
@@ -8947,7 +8891,7 @@ Entropija je $H=0$ ko je vedno izbrana ista entiteta in maksimalno vrednost $H=\
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 7. Mere uspešnosti priporočilnih sistemov  </div>
+<div style="flex:1;width:50%;text-align:right;"> 4. Mere uspešnosti priporočilnih sistemov  </div>
 </div>
 <h2 id="%E2%96%A0-Uporabnost-(angl.-Utility)">■ Uporabnost (angl. Utility)<a class="anchor-link" href="#%E2%96%A0-Uporabnost-(angl.-Utility)">¶</a></h2><p>Kriterij uporabnosti pri priporočilnih sistemih je <strong>odvisen od domene priporočanja</strong>. Primeri so:</p>
 <ul>
@@ -8976,7 +8920,7 @@ Entropija je $H=0$ ko je vedno izbrana ista entiteta in maksimalno vrednost $H=\
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 7. Mere uspešnosti priporočilnih sistemov  </div>
+<div style="flex:1;width:50%;text-align:right;"> 4. Mere uspešnosti priporočilnih sistemov  </div>
 </div>
 <h2 id="%E2%96%A0-Tveganje-(angl.-Risk)">■ Tveganje (angl. Risk)<a class="anchor-link" href="#%E2%96%A0-Tveganje-(angl.-Risk)">¶</a></h2><p>Tveganje se nanaša na <strong>podnudnika entitet</strong> (izdelkov, storitev), ki jih priporočilni sistem priporoča. Gre za poslovna tveganja, tveganja ugleda ipd.</p>
 <p>Obvladovanje tveganje tehnično izpelejmo preko <strong>mere uporabnosti</strong> tako, da poleg njene <strong>maksimizacije</strong> kontroliramo tudi njeno <strong>varianco</strong>.</p>
@@ -8995,7 +8939,7 @@ Entropija je $H=0$ ko je vedno izbrana ista entiteta in maksimalno vrednost $H=\
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 7. Mere uspešnosti priporočilnih sistemov  </div>
+<div style="flex:1;width:50%;text-align:right;"> 4. Mere uspešnosti priporočilnih sistemov  </div>
 </div>
 <h2 id="%E2%96%A0-Robustnost-(angl.-Robustness)">■ Robustnost (angl. Robustness)<a class="anchor-link" href="#%E2%96%A0-Robustnost-(angl.-Robustness)">¶</a></h2><p>Robustnost priporočilnega sistema se nanaša na <strong>stabilnost sistema</strong> glede na <strong>lažne informacije</strong>. Navadno gre za lažne ocene entitet, ki jih dajejo lažni uporabniki.</p>
 <p>Očitno obstajajo veliki poslovni in drugačni interesi za vplivanje na priporočilne sisteme. Priporočila npr. sistema <em>Trip Advisor</em> ima resen vpliv na poslovne izide ponudnikov.</p>
@@ -9015,7 +8959,7 @@ Entropija je $H=0$ ko je vedno izbrana ista entiteta in maksimalno vrednost $H=\
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 7. Mere uspešnosti priporočilnih sistemov </div>
+<div style="flex:1;width:50%;text-align:right;"> 4. Mere uspešnosti priporočilnih sistemov </div>
 </div>
 <h2 id="%E2%96%A0-Zasebnost-(angl.-Privacy)">■ Zasebnost (angl. Privacy)<a class="anchor-link" href="#%E2%96%A0-Zasebnost-(angl.-Privacy)">¶</a></h2><p>Zasebnost v priporočilnih sistemih se nanaša na <strong>zasebnost uporabniških profilov uporabnikov</strong>. Uporabniki z eksplicitnimi in implicitnimi ocenami ter samo uporabo priporočilnega sistema gradijo svoj <strong>profil</strong>, ki vključuje občutljive osebne podatke.</p>
 <p>Razkritje profila in povezovanje realne identitete s profili nudi veliko možnosti zlorab.</p>
@@ -9034,7 +8978,7 @@ Entropija je $H=0$ ko je vedno izbrana ista entiteta in maksimalno vrednost $H=\
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 7. Mere uspešnosti priporočilnih sistemov  </div>
+<div style="flex:1;width:50%;text-align:right;"> 4. Mere uspešnosti priporočilnih sistemov  </div>
 </div>
 <h2 id="%E2%96%A0-Prilagodljivost-(angl.-Adaptivity)">■ Prilagodljivost (angl. Adaptivity)<a class="anchor-link" href="#%E2%96%A0-Prilagodljivost-(angl.-Adaptivity)">¶</a></h2><p>Prilagodljivost se nanaša na sledenje <strong>hitrim spremembam entitet v času</strong> kadar je to specifika domene. Primer takih entitet so ponudbe, ki trajajo kratek čas, ali zadnje novice, ki seveda niso dolgo zadnje.</p>
 <p>Rešitev povečane prilagodljivosti je algoritmične narave, in se nanašajo na:</p>
@@ -9057,7 +9001,7 @@ Entropija je $H=0$ ko je vedno izbrana ista entiteta in maksimalno vrednost $H=\
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div style="display:flex;font-weight:bold;font-size:0.9em;">
 <div style="flex:1;width:50%;"> Priporočilni sistemi </div>
-<div style="flex:1;width:50%;text-align:right;"> 7. Mere uspešnosti priporočilnih sistemov  </div>
+<div style="flex:1;width:50%;text-align:right;"> 4. Mere uspešnosti priporočilnih sistemov  </div>
 </div>
 <h2 id="%E2%96%A0-Raz%C5%A1irljivost-(angl.-Scalability)">■ Razširljivost (angl. Scalability)<a class="anchor-link" href="#%E2%96%A0-Raz%C5%A1irljivost-(angl.-Scalability)">¶</a></h2><p>Razširljivost se nanaša na problem <strong>velikega števila uporabnikov in/ali entitet</strong>, ki jih mora priporočilni sistem obvladovati znotraj <strong>sprejemljivih zmanjšanj učinkovitoosti</strong> in znotraj <strong>sprejemljivih zakasnitev.</strong></p>
 <p>Razširljivost se tako nanaša tako na učinkovite rešitve <strong>strojne</strong> in <strong>programske</strong> opreme. Pri tem glede skaliranja obstaja bistvena razlika med samimi algoritmi modeliranja uporabnikov in opisovanja entitet.</p>

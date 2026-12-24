@@ -7312,6 +7312,7 @@ a.anchor-link {
                     processEnvironments: true
                 },
                 displayAlign: 'center',
+                messageStyle: 'none',
                 CommonHTML: {
                     linebreaks: {
                     automatic: true
@@ -7331,7 +7332,12 @@ a.anchor-link {
     if (!diagrams.length) {
       return;
     }
-    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.7.0/mermaid.esm.min.mjs")).default;
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
+    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
+    if(elkUrl) {
+      const elkLayouts = (await import(elkUrl)).default;
+      mermaid.registerLayoutLoaders(elkLayouts);
+    }
     const parser = new DOMParser();
 
     mermaid.initialize({
@@ -7428,7 +7434,8 @@ a.anchor-link {
      * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
      */
     function cleanMermaidSvg(svg) {
-      return svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      return `${SVG_XML_HEADER}${svg}`;
     }
 
 
@@ -7454,6 +7461,285 @@ a.anchor-link {
       }
       return `<${tag} ${rest}>`;
     }
+
+
+  /**
+   * Named HTML entities with their decimal equivalent codes.
+   *
+   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
+   * */
+  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
+<!ENTITY aacute "&#225;">
+<!ENTITY Acirc "&#194;">
+<!ENTITY acirc "&#226;">
+<!ENTITY acute "&#180;">
+<!ENTITY AElig "&#198;">
+<!ENTITY aelig "&#230;">
+<!ENTITY Agrave "&#192;">
+<!ENTITY agrave "&#224;">
+<!ENTITY alefsym "&#8501;">
+<!ENTITY Alpha "&#913;">
+<!ENTITY alpha "&#945;">
+<!ENTITY amp "&#38;">
+<!ENTITY and "&#8869;">
+<!ENTITY ang "&#8736;">
+<!ENTITY Aring "&#197;">
+<!ENTITY aring "&#229;">
+<!ENTITY asymp "&#8776;">
+<!ENTITY Atilde "&#195;">
+<!ENTITY atilde "&#227;">
+<!ENTITY Auml "&#196;">
+<!ENTITY auml "&#228;">
+<!ENTITY bdquo "&#8222;">
+<!ENTITY Beta "&#914;">
+<!ENTITY beta "&#946;">
+<!ENTITY brvbar "&#166;">
+<!ENTITY bull "&#8226;">
+<!ENTITY cap "&#8745;">
+<!ENTITY Ccedil "&#199;">
+<!ENTITY ccedil "&#231;">
+<!ENTITY cedil "&#184;">
+<!ENTITY cent "&#162;">
+<!ENTITY Chi "&#935;">
+<!ENTITY chi "&#967;">
+<!ENTITY circ "&#710;">
+<!ENTITY clubs "&#9827;">
+<!ENTITY cong "&#8773;">
+<!ENTITY copy "&#169;">
+<!ENTITY crarr "&#8629;">
+<!ENTITY cup "&#8746;">
+<!ENTITY curren "&#164;">
+<!ENTITY dagger "&#8224;">
+<!ENTITY Dagger "&#8225;">
+<!ENTITY darr "&#8595;">
+<!ENTITY dArr "&#8659;">
+<!ENTITY deg "&#176;">
+<!ENTITY Delta "&#916;">
+<!ENTITY delta "&#948;">
+<!ENTITY diams "&#9830;">
+<!ENTITY divide "&#247;">
+<!ENTITY Eacute "&#201;">
+<!ENTITY eacute "&#233;">
+<!ENTITY Ecirc "&#202;">
+<!ENTITY ecirc "&#234;">
+<!ENTITY Egrave "&#200;">
+<!ENTITY egrave "&#232;">
+<!ENTITY empty "&#8709;">
+<!ENTITY emsp "&#8195;">
+<!ENTITY ensp "&#8194;">
+<!ENTITY epsilon "&#949;">
+<!ENTITY Epsilon "&#917;">
+<!ENTITY equiv "&#8801;">
+<!ENTITY Eta "&#919;">
+<!ENTITY eta "&#951;">
+<!ENTITY ETH "&#208;">
+<!ENTITY eth "&#240;">
+<!ENTITY Euml "&#203;">
+<!ENTITY euml "&#235;">
+<!ENTITY exist "&#8707;">
+<!ENTITY fnof "&#402;">
+<!ENTITY forall "&#8704;">
+<!ENTITY frac12 "&#189;">
+<!ENTITY frac14 "&#188;">
+<!ENTITY frac34 "&#190;">
+<!ENTITY frasl "&#8260;">
+<!ENTITY Gamma "&#915;">
+<!ENTITY gamma "&#947;">
+<!ENTITY ge "&#8805;">
+<!ENTITY gt "&#62;">
+<!ENTITY harr "&#8596;">
+<!ENTITY hArr "&#8660;">
+<!ENTITY hearts "&#9829;">
+<!ENTITY hellip "&#8230;">
+<!ENTITY Iacute "&#205;">
+<!ENTITY iacute "&#237;">
+<!ENTITY Icirc "&#206;">
+<!ENTITY icirc "&#238;">
+<!ENTITY iexcl "&#161;">
+<!ENTITY Igrave "&#204;">
+<!ENTITY igrave "&#236;">
+<!ENTITY image "&#8465;">
+<!ENTITY infin "&#8734;">
+<!ENTITY int "&#8747;">
+<!ENTITY Iota "&#921;">
+<!ENTITY iota "&#953;">
+<!ENTITY iquest "&#191;">
+<!ENTITY isin "&#8712;">
+<!ENTITY Iuml "&#207;">
+<!ENTITY iuml "&#239;">
+<!ENTITY Kappa "&#922;">
+<!ENTITY kappa "&#954;">
+<!ENTITY Lambda "&#923;">
+<!ENTITY lambda "&#955;">
+<!ENTITY lang "&#9001;">
+<!ENTITY laquo "&#171;">
+<!ENTITY larr "&#8592;">
+<!ENTITY lArr "&#8656;">
+<!ENTITY lceil "&#8968;">
+<!ENTITY ldquo "&#8220;">
+<!ENTITY le "&#8804;">
+<!ENTITY lfloor "&#8970;">
+<!ENTITY lowast "&#8727;">
+<!ENTITY loz "&#9674;">
+<!ENTITY lrm "&#8206;">
+<!ENTITY lsaquo "&#8249;">
+<!ENTITY lsquo "&#8216;">
+<!ENTITY lt "&#60;">
+<!ENTITY macr "&#175;">
+<!ENTITY mdash "&#8212;">
+<!ENTITY micro "&#181;">
+<!ENTITY middot "&#183;">
+<!ENTITY minus "&#8722;">
+<!ENTITY Mu "&#924;">
+<!ENTITY mu "&#956;">
+<!ENTITY nabla "&#8711;">
+<!ENTITY nbsp "&#160;">
+<!ENTITY ndash "&#8211;">
+<!ENTITY ne "&#8800;">
+<!ENTITY ni "&#8715;">
+<!ENTITY not "&#172;">
+<!ENTITY notin "&#8713;">
+<!ENTITY nsub "&#8836;">
+<!ENTITY Ntilde "&#209;">
+<!ENTITY ntilde "&#241;">
+<!ENTITY Nu "&#925;">
+<!ENTITY nu "&#957;">
+<!ENTITY Oacute "&#211;">
+<!ENTITY oacute "&#243;">
+<!ENTITY Ocirc "&#212;">
+<!ENTITY ocirc "&#244;">
+<!ENTITY OElig "&#338;">
+<!ENTITY oelig "&#339;">
+<!ENTITY Ograve "&#210;">
+<!ENTITY ograve "&#242;">
+<!ENTITY oline "&#8254;">
+<!ENTITY Omega "&#937;">
+<!ENTITY omega "&#969;">
+<!ENTITY Omicron "&#927;">
+<!ENTITY omicron "&#959;">
+<!ENTITY oplus "&#8853;">
+<!ENTITY or "&#8870;">
+<!ENTITY ordf "&#170;">
+<!ENTITY ordm "&#186;">
+<!ENTITY Oslash "&#216;">
+<!ENTITY oslash "&#248;">
+<!ENTITY Otilde "&#213;">
+<!ENTITY otilde "&#245;">
+<!ENTITY otimes "&#8855;">
+<!ENTITY Ouml "&#214;">
+<!ENTITY ouml "&#246;">
+<!ENTITY para "&#182;">
+<!ENTITY part "&#8706;">
+<!ENTITY permil "&#8240;">
+<!ENTITY perp "&#8869;">
+<!ENTITY Phi "&#934;">
+<!ENTITY phi "&#966;">
+<!ENTITY Pi "&#928;">
+<!ENTITY pi "&#960;">
+<!ENTITY piv "&#982;">
+<!ENTITY plusmn "&#177;">
+<!ENTITY pound "&#163;">
+<!ENTITY prime "&#8242;">
+<!ENTITY Prime "&#8243;">
+<!ENTITY prod "&#8719;">
+<!ENTITY prop "&#8733;">
+<!ENTITY Psi "&#936;">
+<!ENTITY psi "&#968;">
+<!ENTITY quot "&#34;">
+<!ENTITY radic "&#8730;">
+<!ENTITY rang "&#9002;">
+<!ENTITY raquo "&#187;">
+<!ENTITY rarr "&#8594;">
+<!ENTITY rArr "&#8658;">
+<!ENTITY rceil "&#8969;">
+<!ENTITY rdquo "&#8221;">
+<!ENTITY real "&#8476;">
+<!ENTITY reg "&#174;">
+<!ENTITY rfloor "&#8971;">
+<!ENTITY Rho "&#929;">
+<!ENTITY rho "&#961;">
+<!ENTITY rlm "&#8207;">
+<!ENTITY rsaquo "&#8250;">
+<!ENTITY rsquo "&#8217;">
+<!ENTITY sbquo "&#8218;">
+<!ENTITY Scaron "&#352;">
+<!ENTITY scaron "&#353;">
+<!ENTITY sdot "&#8901;">
+<!ENTITY sect "&#167;">
+<!ENTITY shy "&#173;">
+<!ENTITY Sigma "&#931;">
+<!ENTITY sigma "&#963;">
+<!ENTITY sigmaf "&#962;">
+<!ENTITY sim "&#8764;">
+<!ENTITY spades "&#9824;">
+<!ENTITY sub "&#8834;">
+<!ENTITY sube "&#8838;">
+<!ENTITY sum "&#8721;">
+<!ENTITY sup "&#8835;">
+<!ENTITY sup1 "&#185;">
+<!ENTITY sup2 "&#178;">
+<!ENTITY sup3 "&#179;">
+<!ENTITY supe "&#8839;">
+<!ENTITY szlig "&#223;">
+<!ENTITY Tau "&#932;">
+<!ENTITY tau "&#964;">
+<!ENTITY there4 "&#8756;">
+<!ENTITY Theta "&#920;">
+<!ENTITY theta "&#952;">
+<!ENTITY thetasym "&#977;">
+<!ENTITY thinsp "&#8201;">
+<!ENTITY THORN "&#222;">
+<!ENTITY thorn "&#254;">
+<!ENTITY tilde "&#732;">
+<!ENTITY times "&#215;">
+<!ENTITY trade "&#8482;">
+<!ENTITY Uacute "&#218;">
+<!ENTITY uacute "&#250;">
+<!ENTITY uarr "&#8593;">
+<!ENTITY uArr "&#8657;">
+<!ENTITY Ucirc "&#219;">
+<!ENTITY ucirc "&#251;">
+<!ENTITY Ugrave "&#217;">
+<!ENTITY ugrave "&#249;">
+<!ENTITY uml "&#168;">
+<!ENTITY upsih "&#978;">
+<!ENTITY Upsilon "&#933;">
+<!ENTITY upsilon "&#965;">
+<!ENTITY Uuml "&#220;">
+<!ENTITY uuml "&#252;">
+<!ENTITY weierp "&#8472;">
+<!ENTITY Xi "&#926;">
+<!ENTITY xi "&#958;">
+<!ENTITY Yacute "&#221;">
+<!ENTITY yacute "&#253;">
+<!ENTITY yen "&#165;">
+<!ENTITY Yuml "&#376;">
+<!ENTITY yuml "&#255;">
+<!ENTITY Zeta "&#918;">
+<!ENTITY zeta "&#950;">
+<!ENTITY zwj "&#8205;">
+<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
+
+  /**
+   * A reasonably strict xml declaration.
+   */
+  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
+
+  /**
+   * The beginning of the XML doctype declaration.
+   */
+  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
+
+  /**
+   * The end of the XML docype declaration.
+   */
+  const DOCTYPE_END = ']>';
+
+  /**
+   * A full header for an SVG XML document.
+   */
+  const SVG_XML_HEADER = `${XML_DECL}
+    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
 
     void Promise.all([...diagrams].map(renderOneMarmaid));
   });
@@ -8098,6 +8384,7 @@ Cognitive Tasks for Occupational Domains, Computers, 2022.</figcaption>
 <h5 id="Kaskade-in-fiksacije">Kaskade in fiksacije<a class="anchor-link" href="#Kaskade-in-fiksacije">¶</a></h5><img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/UPK_DataImgs/master/EyeFixations.jpg" width="40%"/>
 <p><br/><br/>
 <em>Literatura</em> : Spletna stran Wikipedia <a href="https://en.wikipedia.org/wiki/Saccade">https://en.wikipedia.org/wiki/Saccade</a> <br/></p>
+<h5 id="Toplotna-karta-(angl.-Heatmap)">Toplotna karta (angl. Heatmap)<a class="anchor-link" href="#Toplotna-karta-(angl.-Heatmap)">¶</a></h5><img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/UPK_DataImgs/master/Eyetracking_heat_map_Wikipedia.jpg" width="40%"/>
 <p style="margin-bottom:1cm;"></p>
 <div style="width:100%; text-align: right; font-weight:bold; font-size:1.2em;"> 16 </div>
 <img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
@@ -8125,8 +8412,9 @@ Cognitive Tasks for Occupational Domains, Computers, 2022.</figcaption>
 <h4 id="Orodja">Orodja<a class="anchor-link" href="#Orodja">¶</a></h4><ul>
 <li>Python neurokit: <a href="https://neurokit2.readthedocs.io/en/latest/index.html">https://neurokit2.readthedocs.io/en/latest/index.html</a></li>
 </ul>
-<h4 id="Primeri-signalov">Primeri signalov<a class="anchor-link" href="#Primeri-signalov">¶</a></h4><p>Elektrodermalna aktivnost in dekompozicija na fazno in tonično komponento.
-<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/UPK_DataImgs/master/EDA_Decomposition.png" width="80%"/></p>
+<h4 id="Primeri-signalov">Primeri signalov<a class="anchor-link" href="#Primeri-signalov">¶</a></h4><p>Elektrodermalna aktivnost in dekompozicija na fazično (hitre spremembe -&gt; kognitivni vidiki) in tonično komponento (počasne spremembe -&gt; fizična aktivnost).
+<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/UPK_DataImgs/master/EDA_Decomposition2.png" width="80%"/></p>
+<!--<img width="80%" src="https://raw.githubusercontent.com/andrejkk/UPK_DataImgs/master/EDA_TonicPhasic.png">-->
 <p><br/><br/>
 <em>Literatura</em> : Spletna stran Wikipedia <a href="https://en.wikipedia.org/wiki/Electrodermal_activity">https://en.wikipedia.org/wiki/Electrodermal_activity</a> <br/></p>
 <p style="margin-bottom:1cm;"></p>
@@ -8233,6 +8521,256 @@ Cognitive Tasks for Occupational Domains, Computers, 2022.</figcaption>
 <img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/UPK_DataImgs/master/LivingLab.png" width="90%"/>
 <p style="margin-bottom:2cm;"></p>
 <div style="width:100%; text-align: right; font-weight:bold; font-size:1.2em;"> 22 </div>
+<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<div style="display:flex;font-weight:bold;font-size:0.9em;">
+<div style="flex:1;width:50%;text-align:right;"> Merjenje uporabnikov: psihofiziološki signali  </div>
+<style>
+.jp-RenderedHTMLCommon table {font-size: 12px; width: 100%; table-layout: auto;}
+.jp-RenderedHTMLCommon th:nth-child(1) {width: 19%;}
+.jp-RenderedHTMLCommon th:nth-child(2) {width: 32%;}
+.jp-RenderedHTMLCommon th:nth-child(3) {width: 33%;}
+.jp-RenderedHTMLCommon th:nth-child(4) {width: 16%;}
+</style>
+</div>
+<h1 id="%E2%96%A0-Ocena-fiziolo%C5%A1kih-signalov-(1):-seznam-signalov">■ Ocena fizioloških signalov (1): seznam signalov<a class="anchor-link" href="#%E2%96%A0-Ocena-fiziolo%C5%A1kih-signalov-(1):-seznam-signalov">¶</a></h1><ul>
+<li><strong>Premer zenice:</strong> meritev s kamero oziroma sledilnikom pogleda; nanj vplivata osvetlitev in akomodacija očesa.</li>
+<li><strong>EKG (ECG):</strong> elektrokardiogram;</li>
+<li><strong>HR:</strong> srčni utrip; <strong>HRV:</strong> variabilnost intervalov med zaporednimi srčnimi utripi, izpeljana iz EKG ali v nekaterih primerih iz PPG/BVP.</li>
+<li><strong>EDA/GSR:</strong> elektrodermalna aktivnost / galvanski odziv kože (prevodnost kože).</li>
+<li><strong>BVP/PPG:</strong> pulz krvnega volumna / fotopletizmografija.</li>
+<li><strong>EEG:</strong> elektroencefalografija; <strong>EOG:</strong> elektrookulografija; <strong>EMG:</strong> elektromiografija.</li>
+<li><strong>Dihanje:</strong> frekvenca in globina dihanja;</li>
+<li><strong>temperatura kože:</strong> periferna temperatura.</li>
+</ul>
+<p>Uporabno v realnosti:</p>
+<ul>
+<li>EDA</li>
+<li>HR, HRV</li>
+<li>Premer zenice</li>
+<li>temperatura kože</li>
+</ul>
+<p style="margin-bottom:1cm;"></p>
+<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 7 </div>
+<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<div style="display:flex;font-weight:bold;font-size:0.9em;">
+<div style="flex:1;width:50%;text-align:right;"> Merjenje uporabnikov: psihofiziološki signali  </div>
+<style>
+.jp-RenderedHTMLCommon table {font-size: 12px; width: 100%; table-layout: auto;}
+.jp-RenderedHTMLCommon th:nth-child(1) {width: 19%;}
+.jp-RenderedHTMLCommon th:nth-child(2) {width: 32%;}
+.jp-RenderedHTMLCommon th:nth-child(3) {width: 33%;}
+.jp-RenderedHTMLCommon th:nth-child(4) {width: 16%;}
+</style>
+</div>
+<h1 id="%E2%96%A0-Ocena-fiziolo%C5%A1kih-signalov-(2):-%C4%8Custva-in-stres">■ Ocena fizioloških signalov (2): Čustva in stres<a class="anchor-link" href="#%E2%96%A0-Ocena-fiziolo%C5%A1kih-signalov-(2):-%C4%8Custva-in-stres">¶</a></h1><table>
+<thead>
+<tr>
+<th style="text-align:left">Socialni signal uporabnika</th>
+<th style="text-align:left">Fiziološki signal</th>
+<th style="text-align:left">Model strojnega učenja</th>
+<th style="text-align:left">Raziskovalni članek</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Čustvo (valenca / vzburjenost)</td>
+<td style="text-align:left">Frekvenčni pasovi EEG</td>
+<td style="text-align:left">Naivni Bayesov klasifikator z Gaussovo porazdelitvijo (GNB)</td>
+<td style="text-align:left">[1]</td>
+</tr>
+<tr>
+<td style="text-align:left">Čustvo (valenca / vzburjenost)</td>
+<td style="text-align:left">GSR/EDA, dihanje, temperatura kože, EKG</td>
+<td style="text-align:left">GNB; združevanje odločitev</td>
+<td style="text-align:left">[1]</td>
+</tr>
+<tr>
+<td style="text-align:left">Čustvo (valenca / vzburjenost)</td>
+<td style="text-align:left">EEG, EKG, EDA, smer pogleda</td>
+<td style="text-align:left">Metoda podpornih vektorjev (SVM); večmodalno združevanje</td>
+<td style="text-align:left">[2]</td>
+</tr>
+<tr>
+<td style="text-align:left">Stres / odsotnost stresa</td>
+<td style="text-align:left">EDA, BVP/srčni utrip, temperatura kože, pospešek</td>
+<td style="text-align:left">Naključni gozd (RF); drugi klasični klasifikatorji</td>
+<td style="text-align:left">[3]</td>
+</tr>
+<tr>
+<td style="text-align:left">Stres / zabavanost / nevtralno stanje</td>
+<td style="text-align:left">EKG, dihanje, EDA, EMG, temperatura</td>
+<td style="text-align:left">RF; drugi klasični klasifikatorji</td>
+<td style="text-align:left">[3]</td>
+</tr>
+</tbody>
+</table>
+<p style="margin-bottom:1cm;"></p>
+<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 7 </div>
+<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<div style="display:flex;font-weight:bold;font-size:0.9em;">
+<div style="flex:1;width:50%;text-align:right;"> Merjenje uporabnikov: psihofiziološki signali  </div>
+<style>
+.jp-RenderedHTMLCommon table {font-size: 12px; width: 100%; table-layout: auto;}
+.jp-RenderedHTMLCommon th:nth-child(1) {width: 19%;}
+.jp-RenderedHTMLCommon th:nth-child(2) {width: 32%;}
+.jp-RenderedHTMLCommon th:nth-child(3) {width: 33%;}
+.jp-RenderedHTMLCommon th:nth-child(4) {width: 16%;}
+</style>
+</div>
+<h1 id="%E2%96%A0-Ocena-fiziolo%C5%A1kih-signalov-(3):-Kognitivna-obremenitev-in-pozornost">■ Ocena fizioloških signalov (3): Kognitivna obremenitev in pozornost<a class="anchor-link" href="#%E2%96%A0-Ocena-fiziolo%C5%A1kih-signalov-(3):-Kognitivna-obremenitev-in-pozornost">¶</a></h1><table>
+<thead>
+<tr>
+<th style="text-align:left">Socialni signal uporabnika</th>
+<th style="text-align:left">Fiziološki signal</th>
+<th style="text-align:left">Model strojnega učenja</th>
+<th style="text-align:left">Raziskovalni članek</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Kognitivna obremenitev</td>
+<td style="text-align:left">Spektralne značilnice EEG</td>
+<td style="text-align:left">Umetna nevronska mreža (ANN)</td>
+<td style="text-align:left">[4]</td>
+</tr>
+<tr>
+<td style="text-align:left">Kognitivna obremenitev</td>
+<td style="text-align:left">Značilnice EEG</td>
+<td style="text-align:left">Metoda podpornih vektorjev (SVM)</td>
+<td style="text-align:left">[5]</td>
+</tr>
+<tr>
+<td style="text-align:left">Mentalna obremenitev</td>
+<td style="text-align:left">Premer zenice, mežikanje, očesni gibi</td>
+<td style="text-align:left">Nadzorovano razvrščanje obremenitve; združevanje očesnih značilnic</td>
+<td style="text-align:left">[6]</td>
+</tr>
+<tr>
+<td style="text-align:left">Vidna pozornost / razporeditev pogleda</td>
+<td style="text-align:left">Položaj pogleda, fiksacije, sakade</td>
+<td style="text-align:left">Nadzorovano razvrščanje dogodkov očesnih gibov</td>
+<td style="text-align:left">[7]</td>
+</tr>
+</tbody>
+</table>
+<p style="margin-bottom:1cm;"></p>
+<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 7 </div>
+<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<div style="display:flex;font-weight:bold;font-size:0.9em;">
+<div style="flex:1;width:50%;text-align:right;"> Merjenje uporabnikov: psihofiziološki signali  </div>
+<style>
+.jp-RenderedHTMLCommon table {font-size: 12px; width: 100%; table-layout: auto;}
+.jp-RenderedHTMLCommon th:nth-child(1) {width: 19%;}
+.jp-RenderedHTMLCommon th:nth-child(2) {width: 32%;}
+.jp-RenderedHTMLCommon th:nth-child(3) {width: 33%;}
+.jp-RenderedHTMLCommon th:nth-child(4) {width: 16%;}
+</style>
+</div>
+<h1 id="%E2%96%A0-Ocena-fiziolo%C5%A1kih-signalov-(4):-Vklju%C4%8Denost,-utrujenost-in-zaspanost">■ Ocena fizioloških signalov (4): Vključenost, utrujenost in zaspanost<a class="anchor-link" href="#%E2%96%A0-Ocena-fiziolo%C5%A1kih-signalov-(4):-Vklju%C4%8Denost,-utrujenost-in-zaspanost">¶</a></h1><table>
+<thead>
+<tr>
+<th style="text-align:left">Socialni signal uporabnika</th>
+<th style="text-align:left">Fiziološki signal</th>
+<th style="text-align:left">Model strojnega učenja</th>
+<th style="text-align:left">Raziskovalni članek</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Vključenost v nalogo</td>
+<td style="text-align:left">Frekvenčni pasovi EEG</td>
+<td style="text-align:left">Indeks vključenosti na podlagi EEG / pragovno odločanje (ni strojno učenje)</td>
+<td style="text-align:left">[8]</td>
+</tr>
+<tr>
+<td style="text-align:left">Utrujenost / upad budnosti</td>
+<td style="text-align:left">Frekvenčni pasovi EEG</td>
+<td style="text-align:left">ANN / nadzorovano razvrščanje</td>
+<td style="text-align:left">[9]</td>
+</tr>
+<tr>
+<td style="text-align:left">Zaspanost</td>
+<td style="text-align:left">EEG, EOG</td>
+<td style="text-align:left">Nadzorovano razvrščanje na podlagi značilnic</td>
+<td style="text-align:left">[10]</td>
+</tr>
+</tbody>
+</table>
+<p style="margin-bottom:1cm;"></p>
+<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 7 </div>
+<img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<div style="display:flex;font-weight:bold;font-size:0.9em;">
+<div style="flex:1;width:50%;text-align:right;"> Merjenje uporabnikov: psihofiziološki signali  </div>
+<style>
+.jp-RenderedHTMLCommon table {font-size: 12px; width: 100%; table-layout: auto;}
+.jp-RenderedHTMLCommon th:nth-child(1) {width: 19%;}
+.jp-RenderedHTMLCommon th:nth-child(2) {width: 32%;}
+.jp-RenderedHTMLCommon th:nth-child(3) {width: 33%;}
+.jp-RenderedHTMLCommon th:nth-child(4) {width: 16%;}
+</style>
+</div>
+<h1 id="%E2%96%A0-Ocena-fiziolo%C5%A1kih-signalov-(4):-Seznam-%C4%8Dlankov">■ Ocena fizioloških signalov (4): Seznam člankov<a class="anchor-link" href="#%E2%96%A0-Ocena-fiziolo%C5%A1kih-signalov-(4):-Seznam-%C4%8Dlankov">¶</a></h1><p>[1] Koelstra, S., et al. (2012). <strong>DEAP: A Database for Emotion Analysis Using Physiological Signals.</strong> <em>IEEE Transactions on Affective Computing</em>, 3(1), 18–31. <a href="https://doi.org/10.1109/T-AFFC.2011.15">https://doi.org/10.1109/T-AFFC.2011.15</a></p>
+<p>[2] Soleymani, M., Lichtenauer, J., Pun, T., &amp; Pantic, M. (2012). <strong>A Multimodal Database for Affect Recognition and Implicit Tagging.</strong> <em>IEEE Transactions on Affective Computing</em>, 3(1), 42–55. <a href="https://doi.org/10.1109/T-AFFC.2011.25">https://doi.org/10.1109/T-AFFC.2011.25</a></p>
+<p>[3] Schmidt, P., Reiss, A., Duerichen, R., Marberger, C., &amp; Van Laerhoven, K. (2018). <strong>Introducing WESAD, a Multimodal Dataset for Wearable Stress and Affect Detection.</strong> <em>ICMI 2018</em>, 400–408. <a href="https://doi.org/10.1145/3242969.3242985">https://doi.org/10.1145/3242969.3242985</a></p>
+<p>[4] Wilson, G. F., &amp; Russell, C. A. (2003). <strong>Real-Time Assessment of Mental Workload Using Psychophysiological Measures and Artificial Neural Networks.</strong> <em>Human Factors</em>, 45(4), 635–643. <a href="https://doi.org/10.1518/hfes.45.4.635.27088">https://doi.org/10.1518/hfes.45.4.635.27088</a></p>
+<p>[5] Brouwer, A.-M., et al. (2012). <strong>Estimating Workload Using EEG Spectral Power and ERPs in the n-back Task.</strong> <em>Journal of Neural Engineering</em>, 9(4), 045008. <a href="https://doi.org/10.1088/1741-2560/9/4/045008">https://doi.org/10.1088/1741-2560/9/4/045008</a></p>
+<p>[6] Marshall, S. P. (2007). <strong>Identifying Cognitive State from Eye Metrics.</strong> <em>Aviation, Space, and Environmental Medicine</em>, 78(5 Suppl), B165–B175. <a href="https://pubmed.ncbi.nlm.nih.gov/?term=Identifying+cognitive+state+from+eye+metrics">https://pubmed.ncbi.nlm.nih.gov/?term=Identifying+cognitive+state+from+eye+metrics</a></p>
+<p>[7] Zemblys, R., Niehorster, D. C., Komogortsev, O., &amp; Holmqvist, K. (2018). <strong>Using Machine Learning to Detect Events in Eye-Tracking Data.</strong> <em>Behavior Research Methods</em>, 50, 160–181. <a href="https://doi.org/10.3758/s13428-017-0860-3">https://doi.org/10.3758/s13428-017-0860-3</a></p>
+<p>[8] Pope, A. T., Bogart, E. H., &amp; Bartolome, D. S. (1995). <strong>Biocybernetic System Evaluates Indices of Operator Engagement in Automated Task.</strong> <em>Biological Psychology</em>, 40(1–2), 187–195. <a href="https://doi.org/10.1016/0301-0511(95)05116-3">https://doi.org/10.1016/0301-0511(95)05116-3</a></p>
+<p>[9] Lal, S. K. L., &amp; Craig, A. (2002). <strong>Driver Fatigue: Electroencephalography and Psychological Assessment.</strong> <em>Psychophysiology</em>, 39(3), 313–321. <a href="https://doi.org/10.1017/S0048577201393095">https://doi.org/10.1017/S0048577201393095</a></p>
+<p>[10] Picot, A., Charbonnier, S., &amp; Caplier, A. (2012). <strong>On-Line Detection of Drowsiness Using Brain and Visual Information.</strong> <em>IEEE Transactions on Systems, Man, and Cybernetics—Part A</em>, 42(3), 764–775. <a href="https://doi.org/10.1109/TSMCA.2011.2164242">https://doi.org/10.1109/TSMCA.2011.2164242</a></p>
+<p style="margin-bottom:1cm;"></p>
+<div style="width:100%;text-align:right;font-weight:bold;font-size:1.2em;"> 7 </div>
 <img alt="No description has been provided for this image" src="https://raw.githubusercontent.com/andrejkk/ORvTK_SlidesImgs/master/footer_full.jpg"/>
 </div>
 </div>
